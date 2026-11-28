@@ -124,4 +124,9 @@ class AppDB extends _$AppDB {
             projectId: row.projectId,
         )).toList();
     }
+
+    // DELETE ITEM: remove the row whos id matches
+    Future<void> deleteItem(String id) async {
+        await (delete(itemRows)..where((t) => t.id.equals(id))).go();
+    }
 }

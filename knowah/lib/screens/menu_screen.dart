@@ -8,8 +8,7 @@ import 'package:knowah/widgets/button_3d.dart';
 import 'package:knowah/widgets/panel_3d.dart';
 import 'package:knowah/widgets/text_3d.dart';
 
-// The Item and the screen we are moving to
-import 'package:knowah/models/item.dart';
+// The screen we are moving to
 import 'package:knowah/screens/item_list_screen.dart';
 
 // The database the Menu reads its projects from
@@ -17,11 +16,6 @@ import 'package:knowah/database/app_db.dart';
 
 // The Project that comes back from the database
 import 'package:knowah/models/project.dart';
-
-// The Link made in another file
-import 'package:knowah/models/link.dart';
-
-
 
 // The Menu is the first screen the user sees
 // StatefulWidget because it changes while the app runs (the list of projects load in)
@@ -202,6 +196,28 @@ class _MenuScreenState extends State<MenuScreen> {
         await _loadProjects();
     }
 
+    // Loads a project's items from the database, then opens the Item list with them
+    Future<void> _openProject(Project project) async {
+        // Ask the database for only this project's items, and wait
+        final items = await widget.database.getItemsForProject(project.id);
+
+        // 'mounted' is false if the screen went away while we were waiting
+        if (!mounted) return;
+
+        // Navigator.push moves to a new screen
+        Navigator.push(
+            context,
+            MaterialPageRoute(
+                // The Item list, passed in this project's items
+                builder: (context) => ItemListScreen(
+                    items: items,
+                    database: widget.database,
+                    projectId: project.id,
+                ),
+            ),
+        );
+    }
+
     @override
     Widget build(BuildContext context) {
         // Scaffold is a blank page
@@ -316,7 +332,7 @@ class _MenuScreenState extends State<MenuScreen> {
                                                     Button3D(
                                                         // The project's name is the button's text
                                                         label: project.name,
-                                                        onPressed: () => _openProject(context),
+                                                        onPressed: () => _openProject(project),
                                                     ),
                                                     const SizedBox(height: 14),
                                                 ]
@@ -329,35 +345,6 @@ class _MenuScreenState extends State<MenuScreen> {
                     ),
                 ),
             )
-        );
-    }
-
-    // Moves to the Item list for a project
-    // The items are placeholders for now, until the SQLite Database is connected
-    void _openProject(BuildContext context) {
-        // Navigator.push moves to a new screen
-        Navigator.push(
-            context,
-            MaterialPageRoute(
-                // The screen to show
-                builder: (context) {
-                    // Placeholder items, kept in variables so the links can point at them
-                    final doubleJump = Item(title: 'Double Jump', status: ItemStatus.active);
-                    final level2 = Item(title: 'Level 2');
-                    final slime = Item(title: 'Slime Enemy', status: ItemStatus.active);
-                    final floats = Item(title: 'Character Floats');
-
-                    return ItemListScreen(
-                        items: [doubleJump, level2, slime, floats],
-
-                        // Placeholder links
-                        links: [
-                            Link(type: LinkType.introducedIn, from: doubleJump, to: level2),
-                            Link(type: LinkType.relatedTo, from: floats, to: doubleJump),
-                        ],
-                    );
-                },
-            ),
         );
     }
 }

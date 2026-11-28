@@ -45,7 +45,15 @@ class ItemDetailBoxes extends StatelessWidget {
     // All the links, only show the ones that start from this item
     final List<Link> links;
 
-    const ItemDetailBoxes({super.key, required this.item, this.links = const []});
+    // What happens when Delete is pressed, null means no Delete button is shown
+    final VoidCallback? onDelete;
+
+    const ItemDetailBoxes({
+        super.key, 
+        required this.item, 
+        this.links = const [],
+        this.onDelete,
+    });
     
     @override
     Widget build(BuildContext context) {
@@ -83,6 +91,16 @@ class ItemDetailBoxes extends StatelessWidget {
                             child: Text3D('${linkLabel(link.type)} → ${link.to.title}'),
                         ),
                     ],
+
+                    // The Delete button, only if there is something we can delete
+                    if (onDelete != null) ...[
+                        const SizedBox(height: 14),
+                        Button3D(
+                            label: 'Delete',
+                            red: true,
+                            onPressed: onDelete!,
+                        )
+                    ]
                 ],
             ],
         );

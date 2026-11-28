@@ -34,6 +34,9 @@ void main() {
         // tester.tap pretends to press the button
         await tester.tap(find.text('Side-Scroller'));
 
+        // Wait for the project's items to load from the database
+        await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 100)));
+
         // pumpAndSettle waits for the screen change animation to finish
         await tester.pumpAndSettle();
 
@@ -57,6 +60,11 @@ void main() {
 
         // Go to the Item list
         await tester.tap(find.text('Side-Scroller'));
+
+        // Wait for the project's items to load from the database
+        await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 100)));
+
+        // pumpAndSettle waits for the screen change animation to finish
         await tester.pumpAndSettle();
 
         // The Item list should be showing now

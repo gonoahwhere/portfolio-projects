@@ -276,3 +276,35 @@
 - Expected: a saved item comes back with the same ID, title, status and project ID, and saving an item with no project throws an error
 - Failed first (Red): A72-item-db-red
 - Passes now (Green): A73-item-db-green
+
+## TC31: Opening a project shows only that project's items
+- Type: Acceptance
+- Category: System Status
+- Test file: test/screens/menu_open_project_test.dart
+- Expected: tapping a recent project opens the Item list with that project's items from the database, and not another project's items
+- Failed first (Red): A74-open-project-red
+- Passes now (Green): A75-open-project-green
+
+## TC32: Adding an item shows it in the list and saves in
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/item_list_add_test.dart
+- Expected: pressing + New Item, typing a title and pressing Create adds the item to the list and saves it to the database in the open project
+- Failed first (Red): A76-add-item-red
+- Passes now (Green): A77-add-item-green
+
+## TC33: Delete asks first, and Cancel keeps the item
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/item_list_delete_test.dart
+- Expected: pressing Delete on a selected item opens a confirmation pop up, and Cancel sloses it with the item still saved
+- Failed first (Red): A78-delete-red
+- Passes now (Green): A79-delete-green
+
+## TC34: Confirming Delete removes the item
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/item_list_delete_test.dart
+- Expected: confirming Delete removes the item from the list and from the database
+- Failed first (Red): A78-delete-red
+- Passes now (Green): A79-delete-green
