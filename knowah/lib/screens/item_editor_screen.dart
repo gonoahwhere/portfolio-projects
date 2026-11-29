@@ -11,6 +11,9 @@ import 'package:knowah/themes/app_colours.dart';
 import 'package:knowah/widgets/button_3d.dart';
 import 'package:knowah/widgets/text_3d.dart';
 
+// The statusLabel helper, which turns ItemStatus.actve into the text 'Active'
+import 'package:knowah/widgets/item_detail_boxes.dart';
+
 // A screen for editing one item's title and description
 // It doesn't save anything itself, it passes the edited item back
 // StatefulWidget because the text boxes change while the screen is open
@@ -32,6 +35,9 @@ class _ItemEditorScreenState extends State<ItemEditorScreen> {
     // A controller holds the text in a box, and lets us read or set it
     late final TextEditingController _titleController;
     late final TextEditingController _descriptionController;
+    
+    // The status chosen in the dropdown
+    late ItemStatus _status;
 
     // initState runs once, when the screen is first created
     @override
@@ -40,6 +46,8 @@ class _ItemEditorScreenState extends State<ItemEditorScreen> {
         // Start each box with the item's current text already typed in
         _titleController = TextEditingController(text: widget.item.title);
         _descriptionController = TextEditingController(text: widget.item.description);
+        // Status with the item's current status selected
+        _status = widget.item.status;
     }
 
     // dispose runs when the screen is closed, so the controllers can tidy up after themselves
@@ -56,6 +64,7 @@ class _ItemEditorScreenState extends State<ItemEditorScreen> {
         final edited = widget.item.copyWith(
             title: _titleController.text,
             description: _descriptionController.text,
+            status: _status,
         );
 
         // Navigator.pop closes this screen, and passes the edited item back
@@ -110,34 +119,66 @@ class _ItemEditorScreenState extends State<ItemEditorScreen> {
                                 ),
                             ),
                         ),
+                        const SizedBox(height: 16),
+
+                        DropdownButtonFormField<ItemStatus>(
+                            // The name tag the TC46 test uses to find this dropdown
+                            key: const Key('item-editor-status'),
+                            // Which choice is selected when the screen opens
+                            initialValue: _status,
+                            // The colours of the open menu and its text
+                            dropdownColor: AppColours.panel2,
+                            style: const TextStyle(color: AppColours.text),
+                            decoration: InputDecoration(
+                                labelText: 'Status',
+                                border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(4)
+                                ),
+                            ),
+                            // One choice for every status, draft, active, done and cut
+                            items: [
+                                for (final status in ItemStatus.values)
+                                    DropdownMenuItem(
+                                        value: status,
+                                        child: Text(statusLabel(status)),
+                                    ),
+                            ],
+                            // Runs when the user picks a choice, remember it and redraw
+                            onChanged: (value) {
+                                if (value != null) setState(() => _status = value);
+                            },
+                        ),
                         const SizedBox(height: 24),
 
-                        // Save on the left, Cancel on the right
-                        Row(
-                            children: [
-                                SizedBox(
-                                    width: 140,
-                                    child: Button3D(
-                                        // The name tag the test uses to find this button
-                                        key: const Key('item-editor-save'),
-                                        label: 'Save',
-                                        cyan: true,
-                                        onPressed: _save,
+                        // Save on the left, Cancel on the right, both centered
+                        Center(
+                            child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                    SizedBox(
+                                        width: 140,
+                                        child: Button3D(
+                                            // The name tag the test uses to find this button
+                                            key: const Key('item-editor-save'),
+                                            label: 'Save',
+                                            cyan: true,
+                                            onPressed: _save,
+                                        ),
                                     ),
-                                ),
 
-                                // A gap wider than the 3D edge, so the buttons don't touch
-                                const SizedBox(width: 20),
-                                SizedBox(
-                                    width: 140,
-                                    child: Button3D(
-                                        label: 'Cancel',
-                                        red: true,
-                                        // pop with nothing means no changes were made
-                                        onPressed: () => Navigator.pop(context),
+                                    // A gap wider than the 3D edge, so the buttons don't touch
+                                    const SizedBox(width: 400),
+                                    SizedBox(
+                                        width: 140,
+                                        child: Button3D(
+                                            label: 'Cancel',
+                                            red: true,
+                                            // pop with nothing means no changes were made
+                                            onPressed: () => Navigator.pop(context),
+                                        ),
                                     ),
-                                ),
-                            ],
+                                ],
+                            ),
                         ),
                     ],
                 ),

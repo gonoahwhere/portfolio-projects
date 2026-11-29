@@ -109,7 +109,7 @@ class ItemDetailBoxes extends StatelessWidget {
                                         width: 120,
                                         child: Button3D(
                                             label: 'Edit',
-                                            amber: true,
+                                            lightAmber: true,
                                             onPressed: onEdit!,
                                         ),
                                     ),

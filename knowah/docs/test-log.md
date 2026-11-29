@@ -397,3 +397,11 @@
 - Expected: pressing Edit on a selected item opens up the editor, changing the title and description, then pressing Save closes it, updates the item in the list and saves the item with the new values to the database
 - Failed first (Red): A97-item-editor-red
 - Passes now (Green): A98-item-editor-green
+
+## TC46: Changing the status in the editor saves it
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/item_editor_test.dart
+- Expected: choosing a different status in the editor's dropdown and pressing Save shows the new status in the list and saves it to the database
+- Failed first (Red): A99-item-status-red
+- Passes now (Green): A100-item-status-green

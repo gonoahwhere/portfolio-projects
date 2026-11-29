@@ -70,4 +70,52 @@ void main() {
         // Close the database
         await tester.runAsync(() => database.close());
     });
+
+    // TC46: changing the status in the editor updates the list and the database
+    testWidgets('TC46: Changing the status in the editor saves it', (tester) async {
+        // Make the pretend window PC sized, because the Edit button is in the side panel
+        tester.view.physicalSize = const Size(1400, 900);
+        tester.view.devicePixelRatio = 1.0;
+
+        // Put thge window size back to normal when the test ends
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        // A fresh database, with one Draft item saved into it
+        final database = AppDB(NativeDatabase.memory());
+        final item = Item(title: 'Double Jump', projectId: 'project-1');
+        await tester.runAsync(() => database.saveItem(item));
+
+        await tester.pumpWidget(MaterialApp(
+            home: ItemListScreen(items: [item], database: database, projectId: 'project-1'),
+        ));
+
+        // Select the item then open the editor
+        await tester.tap(find.text('Double Jump'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Edit'));
+        await tester.pumpAndSettle();
+
+        // Open the status dropdown, and choose Active from the menu that appears
+        // .last becasue the menu can show the same word twice
+        await tester.tap(find.byKey(const Key('item-editor-status')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Active').last);
+        await tester.pumpAndSettle();
+
+        // Press save, wait for the database to finish, then wait for the screen to close
+        await tester.tap(find.byKey(const Key('item-editor-save')));
+        await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 100)));
+        await tester.pumpAndSettle();
+
+        // The list should now show the new status
+        expect(find.text('Active'), findsWidgets);
+
+        // The database should hold the new status
+        final saved = await tester.runAsync(() => database.getItemsForProject('project-1'));
+        expect(saved!.first.status, ItemStatus.active);
+
+        // Close the database
+        await tester.runAsync(() => database.close());
+    });
 }

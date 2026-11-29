@@ -21,6 +21,7 @@ class Button3D extends StatefulWidget {
     final bool cyan;
     final bool red;
     final bool amber;
+    final bool lightAmber;
 
     const Button3D({
         super.key,
@@ -29,6 +30,7 @@ class Button3D extends StatefulWidget {
         this.cyan = false,
         this.red = false,
         this.amber = false,
+        this.lightAmber = false,
     });
 
     @override
@@ -47,8 +49,8 @@ class _Button3DState extends State<Button3D> {
     @override
     Widget build(BuildContext context) {
         // Pick the colours: red takes priority, then cyan, then grey-blue
-        final Color accent = widget.red ? AppColours.red : widget.cyan ? AppColours.cyan : widget.amber ? AppColours.amber : AppColours.textDim;
-        final Color edge = widget.red ? AppColours.redShadow : widget.cyan ? AppColours.cyanShadow : widget.amber ? AppColours.amberShadow : AppColours.textDimShadow;
+        final Color accent = widget.red ? AppColours.red : widget.cyan ? AppColours.cyan : widget.amber ? AppColours.amber : widget.lightAmber ? AppColours.lightAmber : AppColours.textDim;
+        final Color edge = widget.red ? AppColours.redShadow : widget.cyan ? AppColours.cyanShadow : widget.amber ? AppColours.amberShadow : widget.lightAmber ? AppColours.lightAmberShadow : AppColours.textDimShadow;
 
         // GestureDetector listens for clicks, since the button is custom made
         return GestureDetector(
@@ -95,6 +97,11 @@ class _Button3DState extends State<Button3D> {
                     : widget.amber
                         ? Color.alphaBlend(
                             AppColours.amber.withValues(alpha: 0.1),
+                            AppColours.background,
+                        )
+                    : widget.lightAmber
+                        ? Color.alphaBlend(
+                            AppColours.lightAmber.withValues(alpha: 0.1),
                             AppColours.background,
                         )
                     : AppColours.background,
