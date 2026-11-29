@@ -198,6 +198,201 @@ class _MenuScreenState extends State<MenuScreen> {
         await _loadProjects();
     }
 
+    // Shows a search first pop up of projects, and opens the one the user chooses
+    Future<void> _pickProject() async {
+        // Every project (for the A to Z list and search), and the 3 most recently opened
+        final projects = await widget.database.getAllProjects();
+        final recent = await widget.database.getRecentProjects();
+
+        // 'mounted' is false if the screen went away while we were waiting
+        if (!mounted) return;
+
+        // Sort the full list by name, comparedTo puts text in A to Z order
+        projects.sort((a, b) => a.name.compareTo(b.name));
+
+        // What the user has typed into the search box, empty until typed in
+        // It lives out here so it is remembered when the pop up redraws
+        String query = '';
+
+        // showDialog opens the pop up, and 'await' waits until it is closed
+        // The answer is the Project that was chosen, null if Cancel was pressed
+        final Project? chosen = await showDialog<Project>(
+            context: context,
+            // StatefulBuilder gives the pop up its own setState, so it can redraw as the user types
+            builder: (context) => StatefulBuilder(
+                builder: (context, setDialogState) {
+                    // The typed text, trimmed and in lowercase, so capitals don't matter
+                    final search = query.trim().toLowerCase();
+                    final searching = search.isNotEmpty;
+
+                    // Keep only the projects whose name contains the typed text
+                    final matches = projects
+                        .where((p) => p.name.toLowerCase().contains(search))
+                        .toList();
+
+                    // The wording for the counts ('1 result' but '2 results')
+                    final resultText = matches.length == 1 ? '1 result' : '${matches.length} results';
+                    final countText = matches.length == 1 ? '1 project' : '${matches.length} projects';
+
+                    // One project button, centred and not full width
+                    Widget row(Project project) => Padding(
+                        // Space below, wider than the 3D edge, so buttons don't touch
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: Center(
+                            child: SizedBox(
+                                width: 280,
+                                child: Button3D(
+                                    label: project.name,
+                                    // Close the pop up and pass back this project
+                                    onPressed: () => Navigator.pop(context, project),
+                                ),
+                            ),
+                        ),
+                    );
+
+                    // A small heading above a group of projects
+                    Widget heading(String text) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Center(
+                            child: Text3D(
+                                text,
+                                colour: AppColours.textDim,
+                                fontSize: 12,
+                            ),
+                        ),
+                    );
+
+                    return AlertDialog(
+                        // Make the AlertDialog itself invisible so only our own 3D panel shows
+                        backgroundColor: Colors.transparent,
+                        elevation: 0,
+                        surfaceTintColor: Colors.transparent,
+                        // No built in padding, our panel does its own
+                        contentPadding: EdgeInsets.zero,
+                        content: SizedBox(
+                            // A fixed width, the same as the other pop ups
+                            width: 380,
+                            child: Padding(
+                                // Room on the right and bottom for the 3D edge
+                                padding: const EdgeInsets.only(right: 5, bottom: 5),
+                                child: Panel3D(
+                                    // More space inside than a list row has
+                                    padding: const EdgeInsets.all(24),
+                                    child: Column(
+                                        // Only as tall as its contents
+                                        mainAxisSize: MainAxisSize.min,
+                                        // Stretches the search box and buttons to the full width
+                                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                                        children: [
+                                            // The heading, centred
+                                            const Center(
+                                                child: Text3D(
+                                                    'OPEN PROJECT',
+                                                    colour: AppColours.textDim,
+                                                    fontSize: 14,
+                                                ),
+                                            ),
+                                            const SizedBox(height: 16),
+
+                                            // The search box, with the cursor already in it
+                                            TextField(
+                                                autofocus: true,
+                                                // The colour of the text being typed
+                                                style: const TextStyle(color: AppColours.text),
+                                                decoration: InputDecoration(
+                                                    hintText: 'Search projects',
+                                                    hintStyle: const TextStyle(color: AppColours.textFaint),
+                                                    // The box border, slightly rounded, like the buttons
+                                                    enabledBorder: OutlineInputBorder(
+                                                        borderRadius: BorderRadius.circular(4),
+                                                        borderSide: BorderSide(
+                                                            color: AppColours.textDim.withValues(alpha: 0.5),
+                                                        ),
+                                                    ),
+                                                    
+                                                    // Cyan while the cursor is inside the box
+                                                    focusedBorder: OutlineInputBorder(
+                                                        borderRadius: BorderRadius.circular(4),
+                                                        borderSide: const BorderSide(color: AppColours.cyan),
+                                                    ),
+                                                ),
+                                                // Every keystroke saves the text and redraws the pop up
+                                                onChanged: (value) => setDialogState(() => query = value),
+                                            ),
+                                            const SizedBox(height: 16),
+
+                                            // The list, in an area that scrolls if there are many projects
+                                            // ConstrainedBox stops it growing taller than 260 pixels
+                                            ConstrainedBox(
+                                                constraints: const BoxConstraints(maxHeight: 260),
+                                                child: SingleChildScrollView(
+                                                    // Room on the right and bottom, so the 3D edges aren't cut off
+                                                    padding: const EdgeInsets.only(right: 5, bottom: 5),
+                                                    child: Column(
+                                                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                                                        children: [
+                                                            if (searching) ... [
+                                                                // While searching: a message or the result count and matching
+                                                                if (matches.isEmpty)
+                                                                    const Center(child: Text3D('No projects found'))
+                                                                else ...[
+                                                                    heading(resultText),
+                                                                    for (final project in matches) row(project),
+                                                                ],
+                                                            ] else if (projects.isEmpty)
+                                                                // Nothing saved at all yet
+                                                                const Center(child: Text3D('No projects yet'))
+                                                            else ...[
+                                                                // Not searching: the Recent section, only if something was opened
+                                                                if (recent.isNotEmpty) ...[
+                                                                    heading('RECENT'),
+                                                                    for (final project in recent) row(project),
+                                                                ],
+                                                                // every project, A to Z
+                                                                heading('ALL PROJECTS'),
+                                                                for (final project in projects) row(project),
+                                                            ],
+                                                        ],
+                                                    ),
+                                                ),
+                                            ),
+                                            const SizedBox(height: 12),
+
+                                            // The total number of projects, shown when not searching
+                                            if (!searching && projects.isNotEmpty) ...[
+                                                Center(
+                                                    child: Text3D(
+                                                        countText,
+                                                        colour: AppColours.textDim,
+                                                        fontSize: 12
+                                                    ),
+                                                ),
+                                                const SizedBox(height: 12),
+                                            ],
+
+                                            // Cancel closes the pop up and passes back nothing (null)
+                                            Button3D(
+                                                label: 'Cancel',
+                                                red: true,
+                                                onPressed: () => Navigator.pop(context),
+                                            ),
+                                        ],
+                                    ),
+                                ),
+                            ),
+                        ),
+                    );
+                },
+            ),
+        );
+
+        // null means Cancel was pressed, so there is nothing to open
+        if (chosen == null) return;
+
+        // Open the project that was chosen
+        await _openProject(chosen);
+    }
+
     // Marks a project as opened, loads its items, and opens the Item list with them
     Future<void> _openProject(Project project) async {
         // record that this project was just opened, so it moves to the top of the recent list
@@ -311,7 +506,7 @@ class _MenuScreenState extends State<MenuScreen> {
                                                 // Button 2 - Open Project
                                                 Button3D(
                                                     label: 'Open Project',
-                                                    onPressed: () {},
+                                                    onPressed: _pickProject,
                                                 ),
                                             ],
                                         ),

@@ -340,3 +340,19 @@
 - Expected: after opening a project and coming back, that project is first in the recent list
 - Failed first (Red): A82-menu-order-red
 - Passes now (Green): A83-menu-order-green
+
+## TC39: Open Project lists every project and opens the chosen one
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/menu_open_picker_test.dart
+- Expected: pressing Open Project shows a pop up listing every project, including ones too old for the recent list, and choosing one opens its Item list
+- Failed first (Red): A84-open-picker-red
+- Passes now (Green): A85-open-picker-green
+
+## TC40: Open Project is search first with Recent and All projects sections
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/menu_picker_search_test.dart
+- Expected: the Open Project pop up has a search box, a Recent section and an All projects section with a project count, typing filters all projects and shows a result count or a message when no match is found
+- Failed first (Red): A86-picker-search-red
+- Passes now (Green): (not built yet)
