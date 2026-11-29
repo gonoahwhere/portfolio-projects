@@ -48,11 +48,15 @@ class ItemDetailBoxes extends StatelessWidget {
     // What happens when Delete is pressed, null means no Delete button is shown
     final VoidCallback? onDelete;
 
+    // What happens when Edit is pressed, null means no Edit button is shown
+    final VoidCallback? onEdit;
+
     const ItemDetailBoxes({
         super.key, 
         required this.item, 
         this.links = const [],
         this.onDelete,
+        this.onEdit,
     });
     
     @override
@@ -92,23 +96,37 @@ class ItemDetailBoxes extends StatelessWidget {
                         ),
                     ],
 
-                    // The Delete button, only if there is something we can delete
+                    // The Edit and Delete button, only if there is something we can edit or delete
                     if (onDelete != null) ...[
-                        // Takes all the leftover space, pushing the button to the bottom
+                        // Takes all the leftover space, pushing the buttons to the bottom
                         const Spacer(),
-                        Align(
-                            // Right edge, at the button's width
-                            alignment: Alignment.centerRight,
-                            child: SizedBox(
-                                width: 120,
-                                child: Button3D(
-                                    label: 'Delete',
-                                    red: true,
-                                    onPressed: onDelete!,
-                                )
-                            )
-                        )
-                    ]
+                        Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                                // Edit button on the left
+                                if (onEdit != null)
+                                    SizedBox(
+                                        width: 120,
+                                        child: Button3D(
+                                            label: 'Edit',
+                                            amber: true,
+                                            onPressed: onEdit!,
+                                        ),
+                                    ),
+                                
+                                // Delete button on the right
+                                if (onDelete != null)
+                                    SizedBox(
+                                        width: 120,
+                                        child: Button3D(
+                                            label: 'Delete',
+                                            red: true,
+                                            onPressed: onDelete!,
+                                        ),
+                                    ),
+                            ],
+                        ),
+                    ],
                 ],
             ],
         );

@@ -17,18 +17,18 @@ class Button3D extends StatefulWidget {
     // What happens when the button is clicked
     final VoidCallback onPressed;
 
-    // true = main cyan button, false = quieter grey-blue button
+    // true = colour listed here, false = quieter grey-blue button
     final bool cyan;
-
-    // true = red button, used for actions like Cancel
     final bool red;
+    final bool amber;
 
     const Button3D({
         super.key,
         required this.label,
         required this.onPressed,
         this.cyan = false,
-        this.red = false
+        this.red = false,
+        this.amber = false,
     });
 
     @override
@@ -47,8 +47,8 @@ class _Button3DState extends State<Button3D> {
     @override
     Widget build(BuildContext context) {
         // Pick the colours: red takes priority, then cyan, then grey-blue
-        final Color accent = widget.red ? AppColours.red : widget.cyan ? AppColours.cyan : AppColours.textDim;
-        final Color edge = widget.red ? AppColours.redShadow : widget.cyan ? AppColours.cyanShadow : AppColours.textDimShadow;
+        final Color accent = widget.red ? AppColours.red : widget.cyan ? AppColours.cyan : widget.amber ? AppColours.amber : AppColours.textDim;
+        final Color edge = widget.red ? AppColours.redShadow : widget.cyan ? AppColours.cyanShadow : widget.amber ? AppColours.amberShadow : AppColours.textDimShadow;
 
         // GestureDetector listens for clicks, since the button is custom made
         return GestureDetector(
@@ -92,7 +92,12 @@ class _Button3DState extends State<Button3D> {
                             AppColours.cyan.withValues(alpha: 0.1),
                             AppColours.background,
                         )
-                        : AppColours.background,
+                    : widget.amber
+                        ? Color.alphaBlend(
+                            AppColours.amber.withValues(alpha: 0.1),
+                            AppColours.background,
+                        )
+                    : AppColours.background,
                     
                     // Slightly rounded corners
                     borderRadius: BorderRadius.circular(4),

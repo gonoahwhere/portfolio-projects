@@ -389,3 +389,11 @@
 - Expected: a saved item loads back with its description, and saving an edited copy replaces the stored item instead of adding a second one
 - Failed first (Red): A95-description-db-red
 - Passes now (Green): A95-description-db-green
+
+## TC45: Editing an item updates the list and the database
+- Type: Acceptance
+- Category: Input
+- Test file: test/models/item_editor_test.dart
+- Expected: pressing Edit on a selected item opens up the editor, changing the title and description, then pressing Save closes it, updates the item in the list and saves the item with the new values to the database
+- Failed first (Red): A97-item-editor-red
+- Passes now (Green): A98-item-editor-green

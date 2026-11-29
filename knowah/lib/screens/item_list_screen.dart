@@ -19,8 +19,9 @@ import 'package:knowah/widgets/button_3d.dart';
 // The boxes that describe one item, and the label helpers
 import 'package:knowah/widgets/item_detail_boxes.dart';
 
-// The screen that shows one item on its own
+// The screend, that shows one item on its own, and for editing an item
 import 'package:knowah/screens/item_details_screen.dart';
+import 'package:knowah/screens/item_editor_screen.dart';
 
 // The database, so the screen can save a new item
 import 'package:knowah/database/app_db.dart';
@@ -317,6 +318,37 @@ class _ItemListScreenState extends State<ItemListScreen> {
         });
     }
 
+    // Opens the editor, then saves whatever comes back
+    Future<void> _editItem(Item item) async {
+        // Navigator.push opens the edit, and 'await' waits until it closes
+        // The answer is the edited Item, null if Cancel was pressed
+        final Item? edited = await Navigator.push<Item>(
+            context,
+            MaterialPageRoute(builder: (context) => ItemEditorScreen(item: item)),
+        );
+
+        // Null means Cancel was pressed, so there is nothing to save
+        if (edited == null) return;
+
+        // A local copy, so Dart knows it isn't null below
+        final database = widget.database;
+        if (database == null) return;
+
+        // The edited item has the same Id, so this replaces the stored one
+        await database.saveItem(edited);
+
+        // 'mounted' is false if the screen went away while we were waiting
+        if (!mounted) return;
+
+        // Swap the edited item into the list in place of the old one, and select it
+        // Without this, the details panel would still show the old title
+        setState(() {
+            final index = _items.indexWhere((i) => i.id == item.id);
+            if (index != -1) _items[index] = edited;
+            _selected = edited;
+        });
+    }
+
     @override
     Widget build(BuildContext context) {
         // Scaffold is a blank page
@@ -498,6 +530,9 @@ class _ItemListScreenState extends State<ItemListScreen> {
             child: ItemDetailBoxes(
                 item: _selected,
                 links: widget.links,
+                onEdit: (_selected != null && widget.database != null)
+                    ? () => _editItem(_selected!)
+                    : null,
                 onDelete: (_selected != null && widget.database != null)
                     ? () => _deleteItem(_selected!)
                     : null,
