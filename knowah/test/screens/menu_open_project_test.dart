@@ -29,6 +29,8 @@ void main() {
         await tester.runAsync(() async {
             await database.saveProject(caverns);
             await database.saveProject(bounds);
+            await database.markProjectOpened(caverns.id);
+            await database.markProjectOpened(bounds.id);
             await database.saveItem(Item(title: 'Gem Collection', projectId: caverns.id));
             await database.saveItem(Item(title: 'Gliding', projectId: bounds.id));
         });

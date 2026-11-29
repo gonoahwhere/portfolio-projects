@@ -233,7 +233,7 @@ class _ItemListScreenState extends State<ItemListScreen> {
                 contentPadding: EdgeInsets.zero,
                 content: SizedBox(
                     // A fixed width, the same as the New Project/Item pop ups
-                    width: 300,
+                    width: 380,
                     child: Padding(
                         // Room on the right and bottom for the 3D edge
                         padding: const EdgeInsets.only(right: 5, bottom: 5),
@@ -456,26 +456,18 @@ class _ItemListScreenState extends State<ItemListScreen> {
     // The details panel on the right (PC only)
     Widget _details() {
         return Padding(
+            // The name tag the TC08 test uses to find this panel
+            key: const Key('details-panel'),
             // Room for the 3D edge on the right and bottom
             padding: const EdgeInsets.only(right: 5, bottom: 5),
-            child: Column(
-                // The name tag the TC08 test uses to find this panel
-                key: const Key('details-panel'),
-                // Only as tall as its contents
-                mainAxisSize: MainAxisSize.min,
-                // Makes each box stretch the full width of the panel
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                    // The same boxes the details screen uses
-                    // The Delete button only appears when an item is selected and the screen can save
-                    ItemDetailBoxes(
-                        item: _selected, 
-                        links: widget.links,
-                        onDelete: (_selected != null && widget.database != null)
-                            ? () => _deleteItem(_selected!)
-                            : null, 
-                    ),
-                ],
+            // No Column around it, so the boxes get the panel's full height
+            // The Delete button only appears when an item is selected and the screen can save
+            child: ItemDetailBoxes(
+                item: _selected,
+                links: widget.links,
+                onDelete: (_selected != null && widget.database != null)
+                    ? () => _deleteItem(_selected!)
+                    : null,
             ),
         );
     }

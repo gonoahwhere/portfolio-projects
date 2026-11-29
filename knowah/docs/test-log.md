@@ -308,3 +308,35 @@
 - Expected: confirming Delete removes the item from the list and from the database
 - Failed first (Red): A78-delete-red
 - Passes now (Green): A79-delete-green
+
+## TC35: Recent projects are the 3 most recently opened, newest first
+- Type: Unit
+- Category: System Status
+- Test file: test/database/recent_projects_test.dart
+- Expected: with four projects opened on four different days, the recent list returns only the 3 newest, with the newest first
+- Failed first (Red): A80-recent-red
+- Passes now (Green): A81-recent-green
+
+## TC36: Opening a project moves it to the top of the recent list
+- Type: Unit
+- Category: System Status
+- Test file: test/database/recent_projects_test.dart
+- Expected: opening an older project again puts it first in the recent list
+- Failed first (Red): A80-recent-red
+- Passes now (Green): A81-recent-green
+
+## TC37: The Menu shows only the 3 most recently opened projects
+- Type: Acceptance
+- Category: Visual
+- Test file: test/screens/menu_recent_order_test.dart
+- Expected: with four opened projects, the Menu's recent list shows only the 3 newest and leaves out the oldest
+- Failed first (Red): A82-menu-order-red
+- Passes now (Green): A83-menu-order-green
+
+## TC38: Opening a project moves it to the top of the Menu's list
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/menu_recent_order_test.dart
+- Expected: after opening a project and coming back, that project is first in the recent list
+- Failed first (Red): A82-menu-order-red
+- Passes now (Green): A83-menu-order-green

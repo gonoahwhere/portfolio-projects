@@ -20,6 +20,9 @@ class ProjectRows extends Table {
     TextColumn get id => text()();
     TextColumn get name => text()();
 
+    // When the project was last opened, empty means it has never been opened
+    DateTimeColumn get lastOpenedAt => dateTime().nullable()();
+
     // The ID is the primary key, as no two rows can share an ID
     @override
     Set<Column> get primaryKey => {id};
@@ -52,7 +55,7 @@ class AppDB extends _$AppDB {
 
     // Bump this number everytime the tables change
     @override
-    int get schemaVersion => 2;
+    int get schemaVersion => 3;
 
     // What to do when an older database file is opened
     // 'from' is the version the file was made with
@@ -63,7 +66,12 @@ class AppDB extends _$AppDB {
             if (from < 2) {
                 await migrator.createTable(itemRows);
             }
-        }
+
+            // Files made before version 3 have no last opened column, so add it
+            if (from < 3) {
+                await migrator.addColumn(projectRows, projectRows.lastOpenedAt);
+            }
+        },
     );
 
     // SAVE: insert the project or update it if the ID already exists
@@ -89,6 +97,31 @@ class AppDB extends _$AppDB {
     // DELETE: remove the row whos ID matches
     Future<void> deleteProject(String id) async {
         await (delete(projectRows)..where((t) => t.id.equals(id))).go();
+    }
+
+    // MARK OPENED: record the time a project was opened
+    // 'when' is option, no time given means 'right now', and tests give a time
+    // so they can control the order
+    Future<void> markProjectOpened(String id, [DateTime? when]) async {
+        // update(...).write changes only the columns we give it, on the matching row
+        await (update(projectRows)..where((t) => t.id.equals(id))).write(
+            // Value(...) is how Drift marks a column as 'set this one'
+            ProjectRowsCompanion(lastOpenedAt: Value(when ?? DateTime.now())),
+        );
+    }
+
+    // GET RECENT: the 3 most recently opened projects, with newest first
+    Future<List<Project>> getRecentProjects() async {
+        final query = select(projectRows)
+            // Leave out projects that have never been opened
+            ..where((t) => t.lastOpenedAt.isNotNull())
+            // Newest first, desc is descending so biggest time first
+            ..orderBy([(t) => OrderingTerm.desc(t.lastOpenedAt)])
+            // Only the first 3
+            ..limit(3);
+
+        final rows = await query.get();
+        return rows.map((row) => Project(id: row.id, name: row.name)).toList();
     }
 
     // SAVE ITEM: insert the item, or update it if the ID already exists

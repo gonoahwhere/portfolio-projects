@@ -61,8 +61,8 @@ class ItemDetailBoxes extends StatelessWidget {
         final current = item;
 
         return Column(
-            // Only as tall as its contents
-            mainAxisSize: MainAxisSize.min,
+            // Fill the available height, so the Delete button can sit at the bottom
+            mainAxisSize: MainAxisSize.max,
             // Makes each box stretch the full width
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -94,11 +94,19 @@ class ItemDetailBoxes extends StatelessWidget {
 
                     // The Delete button, only if there is something we can delete
                     if (onDelete != null) ...[
-                        const SizedBox(height: 14),
-                        Button3D(
-                            label: 'Delete',
-                            red: true,
-                            onPressed: onDelete!,
+                        // Takes all the leftover space, pushing the button to the bottom
+                        const Spacer(),
+                        Align(
+                            // Right edge, at the button's width
+                            alignment: Alignment.centerRight,
+                            child: SizedBox(
+                                width: 120,
+                                child: Button3D(
+                                    label: 'Delete',
+                                    red: true,
+                                    onPressed: onDelete!,
+                                )
+                            )
                         )
                     ]
                 ],

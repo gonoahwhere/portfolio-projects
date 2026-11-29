@@ -21,8 +21,14 @@ void main() {
         // runAsync lets real database work happen inside a widget test
         // widget tests use fake clocks that can stop database work from running normallly
         await tester.runAsync(() async {
-            await database.saveProject(Project(name: 'Side-Scroller'));
-            await database.saveProject(Project(name: 'Card Battler'));
+            final sideScroller = Project(name: 'Side-Scroller');
+            final cardBattler = Project(name: 'Card Battler');
+            await database.saveProject(sideScroller);
+            await database.saveProject(cardBattler);
+
+            // Mark them as opened, so they show in the recent list
+            await database.markProjectOpened(sideScroller.id);
+            await database.markProjectOpened(cardBattler.id);
         });
 
         // Show the Menu, passing it the database

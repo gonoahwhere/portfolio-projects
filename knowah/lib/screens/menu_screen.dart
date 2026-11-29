@@ -45,7 +45,7 @@ class _MenuScreenState extends State<MenuScreen> {
     // Asks the database for every project, then redraws the screen with them
     Future<void> _loadProjects() async {
         // widget.database reaches the database field on MenuScreen above
-        final projects = await widget.database.getAllProjects();
+        final projects = await widget.database.getRecentProjects();
 
         // 'mounted' is false is the screen went away while waiting
         if (!mounted) return;
@@ -189,15 +189,20 @@ class _MenuScreenState extends State<MenuScreen> {
         // null means Cancel was pressed, so there is nothing to save
         if (name == null) return;
 
-        // Save the new project, Project makes its own ID and checks the name
-        await widget.database.saveProject(Project(name: name));
+        // Make the project, save it, and mark it as just opened so it shows in the recent list
+        final project = Project(name: name);
+        await widget.database.saveProject(project);
+        await widget.database.markProjectOpened(project.id);
 
         // Reload the list so the new project appears
         await _loadProjects();
     }
 
-    // Loads a project's items from the database, then opens the Item list with them
+    // Marks a project as opened, loads its items, and opens the Item list with them
     Future<void> _openProject(Project project) async {
+        // record that this project was just opened, so it moves to the top of the recent list
+        await widget.database.markProjectOpened(project.id);
+
         // Ask the database for only this project's items, and wait
         final items = await widget.database.getItemsForProject(project.id);
 
@@ -205,10 +210,10 @@ class _MenuScreenState extends State<MenuScreen> {
         if (!mounted) return;
 
         // Navigator.push moves to a new screen
-        Navigator.push(
+        await Navigator.push(
             context,
             MaterialPageRoute(
-                // The Item list, passed in this project's items
+                // The Item list, passed in this project's items, the database and the project's ID
                 builder: (context) => ItemListScreen(
                     items: items,
                     database: widget.database,
@@ -216,6 +221,12 @@ class _MenuScreenState extends State<MenuScreen> {
                 ),
             ),
         );
+
+        // 'mounted' is false is the screen went away while waiting
+        if (!mounted) return;
+
+        // We are back on the Menu, so reload the list in its new order
+        await _loadProjects();
     }
 
     @override

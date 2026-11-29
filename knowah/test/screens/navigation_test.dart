@@ -18,7 +18,13 @@ void main() {
     testWidgets('TC06: Clicking a recent project opens the Item list', (tester) async {
         // A fresh, empty database, with one project saved into it
         final database = AppDB(NativeDatabase.memory());
-        await tester.runAsync(() => database.saveProject(Project(name: 'Side-Scroller')));
+        await tester.runAsync(() async {
+            final project = Project(name: 'Side-Scroller');
+            await database.saveProject(project);
+
+            // Mark it as opened, so it shows in the recent list
+            await database.markProjectOpened(project.id);
+        });
 
         // Draw the Menu inside a minimal app, passing it the database
         await tester.pumpWidget(MaterialApp(home: MenuScreen(database: database)));
@@ -51,7 +57,13 @@ void main() {
     testWidgets('TC07: Back button returns to the Menu', (tester) async {
         // A fresh, empty database, with one project saved into it
         final database = AppDB(NativeDatabase.memory());
-        await tester.runAsync(() => database.saveProject(Project(name: 'Side-Scroller')));
+        await tester.runAsync(() async {
+            final project = Project(name: 'Side-Scroller');
+            await database.saveProject(project);
+
+            // Mark it as opened, so it shows in the recent list
+            await database.markProjectOpened(project.id);
+        });
 
         // Wait for the Menu to load its projects, then redraw
         await tester.pumpWidget(MaterialApp(home: MenuScreen(database: database)));

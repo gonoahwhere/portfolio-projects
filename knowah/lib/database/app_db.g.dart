@@ -27,8 +27,19 @@ class $ProjectRowsTable extends ProjectRows
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _lastOpenedAtMeta = const VerificationMeta(
+    'lastOpenedAt',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name];
+  late final GeneratedColumn<DateTime> lastOpenedAt = GeneratedColumn<DateTime>(
+    'last_opened_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, lastOpenedAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -54,6 +65,15 @@ class $ProjectRowsTable extends ProjectRows
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
+    if (data.containsKey('last_opened_at')) {
+      context.handle(
+        _lastOpenedAtMeta,
+        lastOpenedAt.isAcceptableOrUnknown(
+          data['last_opened_at']!,
+          _lastOpenedAtMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -71,6 +91,10 @@ class $ProjectRowsTable extends ProjectRows
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
+      lastOpenedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_opened_at'],
+      ),
     );
   }
 
@@ -83,17 +107,27 @@ class $ProjectRowsTable extends ProjectRows
 class ProjectRow extends DataClass implements Insertable<ProjectRow> {
   final String id;
   final String name;
-  const ProjectRow({required this.id, required this.name});
+  final DateTime? lastOpenedAt;
+  const ProjectRow({required this.id, required this.name, this.lastOpenedAt});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
+    if (!nullToAbsent || lastOpenedAt != null) {
+      map['last_opened_at'] = Variable<DateTime>(lastOpenedAt);
+    }
     return map;
   }
 
   ProjectRowsCompanion toCompanion(bool nullToAbsent) {
-    return ProjectRowsCompanion(id: Value(id), name: Value(name));
+    return ProjectRowsCompanion(
+      id: Value(id),
+      name: Value(name),
+      lastOpenedAt: lastOpenedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastOpenedAt),
+    );
   }
 
   factory ProjectRow.fromJson(
@@ -104,6 +138,7 @@ class ProjectRow extends DataClass implements Insertable<ProjectRow> {
     return ProjectRow(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      lastOpenedAt: serializer.fromJson<DateTime?>(json['lastOpenedAt']),
     );
   }
   @override
@@ -112,15 +147,26 @@ class ProjectRow extends DataClass implements Insertable<ProjectRow> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
+      'lastOpenedAt': serializer.toJson<DateTime?>(lastOpenedAt),
     };
   }
 
-  ProjectRow copyWith({String? id, String? name}) =>
-      ProjectRow(id: id ?? this.id, name: name ?? this.name);
+  ProjectRow copyWith({
+    String? id,
+    String? name,
+    Value<DateTime?> lastOpenedAt = const Value.absent(),
+  }) => ProjectRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    lastOpenedAt: lastOpenedAt.present ? lastOpenedAt.value : this.lastOpenedAt,
+  );
   ProjectRow copyWithCompanion(ProjectRowsCompanion data) {
     return ProjectRow(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      lastOpenedAt: data.lastOpenedAt.present
+          ? data.lastOpenedAt.value
+          : this.lastOpenedAt,
     );
   }
 
@@ -128,42 +174,51 @@ class ProjectRow extends DataClass implements Insertable<ProjectRow> {
   String toString() {
     return (StringBuffer('ProjectRow(')
           ..write('id: $id, ')
-          ..write('name: $name')
+          ..write('name: $name, ')
+          ..write('lastOpenedAt: $lastOpenedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name);
+  int get hashCode => Object.hash(id, name, lastOpenedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is ProjectRow && other.id == this.id && other.name == this.name);
+      (other is ProjectRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.lastOpenedAt == this.lastOpenedAt);
 }
 
 class ProjectRowsCompanion extends UpdateCompanion<ProjectRow> {
   final Value<String> id;
   final Value<String> name;
+  final Value<DateTime?> lastOpenedAt;
   final Value<int> rowid;
   const ProjectRowsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.lastOpenedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ProjectRowsCompanion.insert({
     required String id,
     required String name,
+    this.lastOpenedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name);
   static Insertable<ProjectRow> custom({
     Expression<String>? id,
     Expression<String>? name,
+    Expression<DateTime>? lastOpenedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (lastOpenedAt != null) 'last_opened_at': lastOpenedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -171,11 +226,13 @@ class ProjectRowsCompanion extends UpdateCompanion<ProjectRow> {
   ProjectRowsCompanion copyWith({
     Value<String>? id,
     Value<String>? name,
+    Value<DateTime?>? lastOpenedAt,
     Value<int>? rowid,
   }) {
     return ProjectRowsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      lastOpenedAt: lastOpenedAt ?? this.lastOpenedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -189,6 +246,9 @@ class ProjectRowsCompanion extends UpdateCompanion<ProjectRow> {
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
+    if (lastOpenedAt.present) {
+      map['last_opened_at'] = Variable<DateTime>(lastOpenedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -200,6 +260,7 @@ class ProjectRowsCompanion extends UpdateCompanion<ProjectRow> {
     return (StringBuffer('ProjectRowsCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('lastOpenedAt: $lastOpenedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -527,12 +588,14 @@ typedef $$ProjectRowsTableCreateCompanionBuilder =
     ProjectRowsCompanion Function({
       required String id,
       required String name,
+      Value<DateTime?> lastOpenedAt,
       Value<int> rowid,
     });
 typedef $$ProjectRowsTableUpdateCompanionBuilder =
     ProjectRowsCompanion Function({
       Value<String> id,
       Value<String> name,
+      Value<DateTime?> lastOpenedAt,
       Value<int> rowid,
     });
 
@@ -552,6 +615,11 @@ class $$ProjectRowsTableFilterComposer
 
   ColumnFilters<String> get name => $composableBuilder(
     column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastOpenedAt => $composableBuilder(
+    column: $table.lastOpenedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -574,6 +642,11 @@ class $$ProjectRowsTableOrderingComposer
     column: $table.name,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get lastOpenedAt => $composableBuilder(
+    column: $table.lastOpenedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProjectRowsTableAnnotationComposer
@@ -590,6 +663,11 @@ class $$ProjectRowsTableAnnotationComposer
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastOpenedAt => $composableBuilder(
+    column: $table.lastOpenedAt,
+    builder: (column) => column,
+  );
 }
 
 class $$ProjectRowsTableTableManager
@@ -618,16 +696,30 @@ class $$ProjectRowsTableTableManager
               $$ProjectRowsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$ProjectRowsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> name = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => ProjectRowsCompanion(id: id, name: name, rowid: rowid),
-          createCompanionCallback: ({
-            required String id,
-            required String name,
-            Value<int> rowid = const Value.absent(),
-          }) => ProjectRowsCompanion.insert(id: id, name: name, rowid: rowid),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<DateTime?> lastOpenedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProjectRowsCompanion(
+                id: id,
+                name: name,
+                lastOpenedAt: lastOpenedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<DateTime?> lastOpenedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProjectRowsCompanion.insert(
+                id: id,
+                name: name,
+                lastOpenedAt: lastOpenedAt,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
