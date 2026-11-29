@@ -103,4 +103,79 @@ void main() {
             expect(item.projectId, 'project-1');
         });
     });
+
+    // Group 6: everything about editing an Item
+    group('Item editing rules', () {
+        // TC42: an edited copy has the new values, but keeps the same identity
+        test('TC42a: copyWith changing the title and status, but keeps the identity', () {
+            // An item make on a known day, so we can check the dates
+            final original = Item(
+                title: 'Double Jump',
+                status: ItemStatus.draft,
+                projectId: 'project-1',
+                createdAt: DateTime(2026, 11, 1),
+            );
+
+            // Make an edited copy with a new title and status
+            final edited = original.copyWith(title: 'Double Jump v2', status: ItemStatus.active);
+
+            // The things we changed
+            expect(edited.title, 'Double Jump v2');
+            expect(edited.status, ItemStatus.active);
+
+            // The things that must stay the same, so it is still the same item
+            expect(edited.id, original.id);
+            expect(edited.projectId, 'project-1');
+            expect(edited.createdAt, DateTime(2026, 11, 1));
+
+            // The edited time moves forward
+            expect(edited.editedAt.isAfter(original.editedAt), isTrue);
+        });
+
+        // TC42 (rule): the title rules still apply to an edited copy
+        test('TC42b: copyWith rejects an empty title', () {
+            final original = Item(title: 'Double Jump');
+
+            // An edit can't sneak past the rule that a title is required
+            expect(() => original.copyWith(title: ''), throwsArgumentError);
+        });
+
+        test('TC42c: copyWith rejects a title over 80 characters', () {
+            final original = Item(title: 'Double Jump');
+
+            // 'a' * 81 makes a string of 81 letters
+            expect(() => original.copyWith(title: 'a' * 81), throwsArgumentError);
+        });
+    });
+
+    // Group 7: everything about an Item's description
+    group('Item description rules', () {
+        // TC43: a new an Item has an empty description unless one is given
+        test('TC43a: A new Item has an empty description by default', () {
+            final item = Item(title: 'Double Jump');
+
+            // '' is empty text, meaning no description was set yet
+            expect(item.description, '');
+        });
+
+        // TC43 (rule): a description that is given is kept
+        test('TC43b: A description that is given is kept', () {
+            final item = Item(title: 'Double Jump', description: 'Press Space twice');
+
+            expect(item.description, 'Press Space twice');
+        });
+
+        // TC43: an edited copy can change the description, or keep the old one
+        test('TC43c: copyWith can change the description', () {
+            final original = Item(title: 'Double Jump', description: 'Press Space twice');
+
+            // Changing the description
+            final changed = original.copyWith(description: 'Press Space once more');
+            expect(changed.description, 'Press Space once more');
+
+            // Leaving it out keeps the old one
+            final kept = original.copyWith(title: 'Double Jump v2');
+            expect(kept.description, 'Press Space twice');
+        });
+    });
 }

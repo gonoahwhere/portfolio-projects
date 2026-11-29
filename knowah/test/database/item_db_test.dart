@@ -71,4 +71,43 @@ void main() {
         expect(loaded.length, 1);
         expect(loaded.first.title, 'Double Jump');
     });
+
+    // TC44: a saved item keeps its description when it is loaded again
+    test('TC44a: A saved item keeps its description', () async {
+        final item = Item(
+            title: 'Double Jump',
+            description: 'Press Space twice',
+            projectId: 'project-1',
+        );
+
+        // Put the item in the database, then load it back
+        await database.saveItem(item);
+        final loaded = await database.getItemsForProject('project-1');
+
+        // The description should have come back too
+        expect(loaded.first.description, 'Press Space twice');
+    });
+
+    // TC44: saving an edited item replaces the stored one
+    test('TC44b: Saving an edited item replaces the stored one', () async {
+        final original = Item(
+            title: 'Double Jump',
+            description: 'Press Space twice',
+            projectId: 'project-1',
+        );
+        await database.saveItem(original);
+
+        // An edited copy has the same ID, so saving it should replace the old row
+        final edited = original.copyWith(
+            title: 'Double Jump v2',
+            description: 'Hold Space to float',
+        );
+        await database.saveItem(edited);
+
+        // There should still only be one item, with the new values
+        final loaded = await database.getItemsForProject('project-1');
+        expect(loaded.length, 1);
+        expect(loaded.first.title, 'Double Jump v2');
+        expect(loaded.first.description, 'Hold Space to float');
+    });
 }

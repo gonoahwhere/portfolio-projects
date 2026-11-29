@@ -301,6 +301,18 @@ class $ItemRowsTable extends ItemRows with TableInfo<$ItemRowsTable, ItemRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -311,7 +323,13 @@ class $ItemRowsTable extends ItemRows with TableInfo<$ItemRowsTable, ItemRow> {
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, projectId, title, status];
+  List<GeneratedColumn> get $columns => [
+    id,
+    projectId,
+    title,
+    description,
+    status,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -345,6 +363,15 @@ class $ItemRowsTable extends ItemRows with TableInfo<$ItemRowsTable, ItemRow> {
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
     if (data.containsKey('status')) {
       context.handle(
         _statusMeta,
@@ -374,6 +401,10 @@ class $ItemRowsTable extends ItemRows with TableInfo<$ItemRowsTable, ItemRow> {
         DriftSqlType.string,
         data['${effectivePrefix}title'],
       )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status'],
@@ -391,11 +422,13 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
   final String id;
   final String projectId;
   final String title;
+  final String description;
   final String status;
   const ItemRow({
     required this.id,
     required this.projectId,
     required this.title,
+    required this.description,
     required this.status,
   });
   @override
@@ -404,6 +437,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     map['id'] = Variable<String>(id);
     map['project_id'] = Variable<String>(projectId);
     map['title'] = Variable<String>(title);
+    map['description'] = Variable<String>(description);
     map['status'] = Variable<String>(status);
     return map;
   }
@@ -413,6 +447,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       id: Value(id),
       projectId: Value(projectId),
       title: Value(title),
+      description: Value(description),
       status: Value(status),
     );
   }
@@ -426,6 +461,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       id: serializer.fromJson<String>(json['id']),
       projectId: serializer.fromJson<String>(json['projectId']),
       title: serializer.fromJson<String>(json['title']),
+      description: serializer.fromJson<String>(json['description']),
       status: serializer.fromJson<String>(json['status']),
     );
   }
@@ -436,6 +472,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       'id': serializer.toJson<String>(id),
       'projectId': serializer.toJson<String>(projectId),
       'title': serializer.toJson<String>(title),
+      'description': serializer.toJson<String>(description),
       'status': serializer.toJson<String>(status),
     };
   }
@@ -444,11 +481,13 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     String? id,
     String? projectId,
     String? title,
+    String? description,
     String? status,
   }) => ItemRow(
     id: id ?? this.id,
     projectId: projectId ?? this.projectId,
     title: title ?? this.title,
+    description: description ?? this.description,
     status: status ?? this.status,
   );
   ItemRow copyWithCompanion(ItemRowsCompanion data) {
@@ -456,6 +495,9 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       id: data.id.present ? data.id.value : this.id,
       projectId: data.projectId.present ? data.projectId.value : this.projectId,
       title: data.title.present ? data.title.value : this.title,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
       status: data.status.present ? data.status.value : this.status,
     );
   }
@@ -466,13 +508,14 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           ..write('id: $id, ')
           ..write('projectId: $projectId, ')
           ..write('title: $title, ')
+          ..write('description: $description, ')
           ..write('status: $status')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, projectId, title, status);
+  int get hashCode => Object.hash(id, projectId, title, description, status);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -480,6 +523,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           other.id == this.id &&
           other.projectId == this.projectId &&
           other.title == this.title &&
+          other.description == this.description &&
           other.status == this.status);
 }
 
@@ -487,12 +531,14 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
   final Value<String> id;
   final Value<String> projectId;
   final Value<String> title;
+  final Value<String> description;
   final Value<String> status;
   final Value<int> rowid;
   const ItemRowsCompanion({
     this.id = const Value.absent(),
     this.projectId = const Value.absent(),
     this.title = const Value.absent(),
+    this.description = const Value.absent(),
     this.status = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -500,6 +546,7 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
     required String id,
     required String projectId,
     required String title,
+    this.description = const Value.absent(),
     required String status,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -510,6 +557,7 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
     Expression<String>? id,
     Expression<String>? projectId,
     Expression<String>? title,
+    Expression<String>? description,
     Expression<String>? status,
     Expression<int>? rowid,
   }) {
@@ -517,6 +565,7 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
       if (id != null) 'id': id,
       if (projectId != null) 'project_id': projectId,
       if (title != null) 'title': title,
+      if (description != null) 'description': description,
       if (status != null) 'status': status,
       if (rowid != null) 'rowid': rowid,
     });
@@ -526,6 +575,7 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
     Value<String>? id,
     Value<String>? projectId,
     Value<String>? title,
+    Value<String>? description,
     Value<String>? status,
     Value<int>? rowid,
   }) {
@@ -533,6 +583,7 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
       id: id ?? this.id,
       projectId: projectId ?? this.projectId,
       title: title ?? this.title,
+      description: description ?? this.description,
       status: status ?? this.status,
       rowid: rowid ?? this.rowid,
     );
@@ -550,6 +601,9 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
     if (title.present) {
       map['title'] = Variable<String>(title.value);
     }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
@@ -565,6 +619,7 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
           ..write('id: $id, ')
           ..write('projectId: $projectId, ')
           ..write('title: $title, ')
+          ..write('description: $description, ')
           ..write('status: $status, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -755,6 +810,7 @@ typedef $$ItemRowsTableCreateCompanionBuilder = ItemRowsCompanion Function({
   required String id,
   required String projectId,
   required String title,
+  Value<String> description,
   required String status,
   Value<int> rowid,
 });
@@ -762,6 +818,7 @@ typedef $$ItemRowsTableUpdateCompanionBuilder = ItemRowsCompanion Function({
   Value<String> id,
   Value<String> projectId,
   Value<String> title,
+  Value<String> description,
   Value<String> status,
   Value<int> rowid,
 });
@@ -786,6 +843,11 @@ class $$ItemRowsTableFilterComposer extends Composer<_$AppDB, $ItemRowsTable> {
 
   ColumnFilters<String> get title => $composableBuilder(
     column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -819,6 +881,11 @@ class $$ItemRowsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -842,6 +909,11 @@ class $$ItemRowsTableAnnotationComposer
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
@@ -878,12 +950,14 @@ class $$ItemRowsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> projectId = const Value.absent(),
                 Value<String> title = const Value.absent(),
+                Value<String> description = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ItemRowsCompanion(
                 id: id,
                 projectId: projectId,
                 title: title,
+                description: description,
                 status: status,
                 rowid: rowid,
               ),
@@ -892,12 +966,14 @@ class $$ItemRowsTableTableManager
                 required String id,
                 required String projectId,
                 required String title,
+                Value<String> description = const Value.absent(),
                 required String status,
                 Value<int> rowid = const Value.absent(),
               }) => ItemRowsCompanion.insert(
                 id: id,
                 projectId: projectId,
                 title: title,
+                description: description,
                 status: status,
                 rowid: rowid,
               ),

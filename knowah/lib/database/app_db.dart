@@ -39,6 +39,10 @@ class ItemRows extends Table {
     // The item's title
     TextColumn get title => text()();
 
+    // A longer note about the item
+    // withDefault gives older rows, made before this, empty text
+    TextColumn get description => text().withDefault(const Constant(''))();
+
     // The status stored as text, like 'draft' or 'active
     TextColumn get status => text()();
 
@@ -55,7 +59,7 @@ class AppDB extends _$AppDB {
 
     // Bump this number everytime the tables change
     @override
-    int get schemaVersion => 3;
+    int get schemaVersion => 4;
 
     // What to do when an older database file is opened
     // 'from' is the version the file was made with
@@ -70,6 +74,11 @@ class AppDB extends _$AppDB {
             // Files made before version 3 have no last opened column, so add it
             if (from < 3) {
                 await migrator.addColumn(projectRows, projectRows.lastOpenedAt);
+            }
+
+            // Files made before version 4 have no description column, so add it
+            if (from < 4) {
+                await migrator.addColumn(itemRows, itemRows.description);
             }
         },
     );
@@ -139,6 +148,8 @@ class AppDB extends _$AppDB {
                 // The ! says 'I know this isn't empty' as it was checked above
                 projectId: item.projectId!,
                 title: item.title,
+                // Value(...) is how Drift marks an optional column as 'set this one'
+                description: Value(item.description),
                 // .name turns ItemStatus.active into the text 'active
                 status: item.status.name,
             ),
@@ -152,6 +163,7 @@ class AppDB extends _$AppDB {
         return rows.map((row) => Item(
             id: row.id,
             title: row.title,
+            description: row.description,
             // byName turns the text 'active' back into ItemStatus.active
             status: ItemStatus.values.byName(row.status),
             projectId: row.projectId,

@@ -365,3 +365,27 @@
 - Expected: typing in the Item list's search box shows only the items whose title contains the text, and shows a message if nothing matches
 - Failed first (Red): A88-item-search-red
 - Passes now (Green): A89-item-search-green
+
+## TC42: An Item can be edited into a changed copy that keeps its identity
+- Type: Unit
+- Category: Input
+- Test file: test/models/item_test.dart
+- Expected: copyWith changes the title and status, keeps the id, project ID and created time, moves the edited time forward, and still rejects an title thats empty or over 80 characters
+- Failed first (Red): A91-item-copy-red
+- Passes now (Green): A92-item-copy-green
+
+## TC43: An Item has a description
+- Type: Unit
+- Category: Input
+- Test file: test/models/item_test.dart
+- Expected: a new Item has an empty description by default, a description passed in is kept, and copyWith can change it or keep the old one
+- Failed first (Red): A93-item-description-red
+- Passes now (Green): A94-item-description-green
+
+## TC44: An Item's description is saved in the database, and an edited item replaces the stored one
+- Type: Unit
+- Category: System Status
+- Test file: test/models/item_db_test.dart
+- Expected: a saved item loads back with its description, and saving an edited copy replaces the stored item instead of adding a second one
+- Failed first (Red): A95-description-db-red
+- Passes now (Green): A95-description-db-green

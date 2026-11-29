@@ -14,7 +14,7 @@ import 'package:knowah/models/project.dart';
 
 void main() {
     // TC40: the Open Project pop up is search first, with Recent and All projects sections
-    testWidgets('TC40: Open Project is search first with Recent and ALl projects sections', (tester) async {
+    testWidgets('TC40: Open Project is search first with Recent and All projects sections', (tester) async {
         // Make the pretend window PC sized, so the whole pop up fits on screen
         tester.view.physicalSize = const Size(1400, 900);
         tester.view.devicePixelRatio = 1.0;

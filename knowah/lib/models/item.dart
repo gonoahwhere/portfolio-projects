@@ -24,6 +24,9 @@ class Item {
     // The ? means it can be empty, as previous code creates Items without one
     final String? projectId;
 
+    // A longer note about the item, empty text means no description yet
+    final String description;
+
     // The constructor runs when Item(title: '...') is written
     // id is optional, a new Item gets a fresh one, and an Item 
     // loaded from the database passes its saved one in
@@ -36,6 +39,7 @@ class Item {
         DateTime? createdAt,
         DateTime? editedAt,
         this.projectId,
+        this.description = '',
     }) : id = id ?? _newId(),
         createdAt = createdAt ?? DateTime.now() {
             // A new Item has not been edited yet, so editedAt starts the same as createdAt
@@ -51,6 +55,28 @@ class Item {
                 throw ArgumentError('Title cannot be longer than 80 characters');
             }
         }
+    
+    // Makes an edited copy of this Item, where any value given replaces the old one
+    // The ? on eahc means its optional, any piece left out stays as it was
+    Item copyWith({
+        String? title,
+        String? description,
+        ItemStatus? status
+    }) {
+        // Item(...) runs the same title rules as always, so a bad edit is still rejected
+        return Item(
+            // Kept from the original, so the database knows it's the same item
+            id: id,
+            projectId: projectId,
+            createdAt: createdAt,
+            // 'title ?/ this.title' means use the new title or keep the old one
+            title: title ?? this.title,
+            description: description ?? this.description,
+            status: status ?? this.status,
+            // An edit moves the edited time forward to now
+            editedAt: DateTime.now(),
+        );
+    }
 
     // Makes a new ID from the current time plus a random number
     // The time keeps IDs different over time, the ranodm part keeps two
