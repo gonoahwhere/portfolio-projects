@@ -35,7 +35,13 @@ void main() {
         await tester.pumpAndSettle();
 
         // Type a title into the text box in the pop up
-        await tester.enterText(find.byType(TextField), 'Wall Slide');
+        await tester.enterText(
+            find.descendant(
+                of: find.byType(AlertDialog),
+                matching: find.byType(TextField)
+            ),
+            'Wall Slide'
+        );
 
         // Press Create, and wait for the pop up to close
         await tester.tap(find.text('Create'));

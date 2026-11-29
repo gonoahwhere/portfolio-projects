@@ -60,6 +60,9 @@ class _ItemListScreenState extends State<ItemListScreen> {
     
     // The screen's own list of items, which new items get added t
     List<Item> _items = [];
+
+    // What the user has typed in the search box, empty until something is typed
+    String _query = '';
     
     // initState runs once, when the screen is first created
     @override
@@ -365,6 +368,15 @@ class _ItemListScreenState extends State<ItemListScreen> {
 
     // The back button and the list of items
     Widget _list(bool isWide) {
+        // The typed text, trimmed and in lowercase, so capitals don't matter
+        final search = _query.trim().toLowerCase();
+
+        // Keep only the items whose title contains the typed text
+        // Emptty search matches every item
+        final visibleItems = _items
+            .where((i) => i.title.toLowerCase().contains(search))
+            .toList();
+
         // ListView is a scrolling list
         return ListView(
             // Room for the 3D edges on the right and bottom
@@ -401,8 +413,29 @@ class _ItemListScreenState extends State<ItemListScreen> {
                 // Space between the button and the first row
                 const SizedBox(height: 20),
 
-                // Makes one row for every item in the list
-                for (final item in _items) _itemRow(item, isWide),
+                // The search box, above the list
+                TextField(
+                    // The colour of the text being typed
+                    style: const TextStyle(color: AppColours.text),
+                    decoration: InputDecoration(
+                        hintText: 'Search items',
+                        hintStyle: const TextStyle(color: AppColours.textFaint),
+                        // A rounded border
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(4),
+                        ),
+                    ),
+                    // Every keystroke saves the text and redraws the list
+                    onChanged: (value) => setState(() => _query = value),
+                ),
+                const SizedBox(height: 14),
+
+                // A message when the search matches nothing
+                if (search.isNotEmpty && visibleItems.isEmpty)
+                    const Center(child: Text3D('No items found')),
+
+                // Make one row for every matching item
+                for (final item in visibleItems) _itemRow(item, isWide),
             ],
         );
     }

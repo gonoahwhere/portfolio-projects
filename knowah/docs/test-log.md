@@ -52,6 +52,7 @@
 - Run 21: after the Menu started loading projects from the database, TC03, TC06 and TC07 stopped compiling (A61-regression-fail) and were updated to give the Menu a database, all tests now pass (A62-regression)
 - Run 22: end of the Menu and projects group, TC01 to TC03 and TC05 to TC28 all pass (A68-regression)
 - Run 23: after restyling the New Project pop up, TC01 to TC03 and TC05 to TC28 all pass (A69-refactor)
+- Run 24: after the items group (TC29 to TC34), the recent projects group (TC35 to TC40) and the Item list search (TC41), all tests pass (A90-regression)
 - Repeat after each new screen or feature
 
 ## Refactors: Third step of Red, Green, Refactor
@@ -355,4 +356,12 @@
 - Test file: test/screens/menu_picker_search_test.dart
 - Expected: the Open Project pop up has a search box, a Recent section and an All projects section with a project count, typing filters all projects and shows a result count or a message when no match is found
 - Failed first (Red): A86-picker-search-red
-- Passes now (Green): (not built yet)
+- Passes now (Green): A87-picker-search-green
+
+## TC41: Item list search filters the items by title
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/item_list_search_test.dart
+- Expected: typing in the Item list's search box shows only the items whose title contains the text, and shows a message if nothing matches
+- Failed first (Red): A88-item-search-red
+- Passes now (Green): A89-item-search-green
