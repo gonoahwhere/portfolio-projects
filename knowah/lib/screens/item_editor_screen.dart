@@ -18,12 +18,16 @@ import 'package:knowah/widgets/item_detail_boxes.dart';
 // It doesn't save anything itself, it passes the edited item back
 // StatefulWidget because the text boxes change while the screen is open
 class ItemEditorScreen extends StatefulWidget {
-    // The item to edit
-    final Item item;
+    // The item to edit, empty means it is a new item
+    final Item? item;
+
+    // The project a new item belongs to, only needed when creating
+    final String? projectId;
 
     const ItemEditorScreen({
         super.key,
-        required this.item,
+        this.item,
+        this.projectId,
     });
 
     @override
@@ -43,11 +47,11 @@ class _ItemEditorScreenState extends State<ItemEditorScreen> {
     @override
     void initState() {
         super.initState();
-        // Start each box with the item's current text already typed in
-        _titleController = TextEditingController(text: widget.item.title);
-        _descriptionController = TextEditingController(text: widget.item.description);
-        // Status with the item's current status selected
-        _status = widget.item.status;
+        // Start each box with the item's current text, or empty for a new item
+        _titleController = TextEditingController(text: widget.item?.title ?? '');
+        _descriptionController = TextEditingController(text: widget.item?.description ?? '');
+        // A new item starts as a Draft
+        _status = widget.item?.status ?? ItemStatus.draft;
     }
 
     // dispose runs when the screen is closed, so the controllers can tidy up after themselves
@@ -58,17 +62,30 @@ class _ItemEditorScreenState extends State<ItemEditorScreen> {
         super.dispose();
     }
 
-    // Makes the edited copy from what is typed, and passes it back to the previous screen
+    // Makes the item from what is typed, and passes it back to the previous screen
     void _save() {
+        // A local copy, so dart knows whether it is empty below
         // copyWith keeps the id, project and created time, and runs the title rules
-        final edited = widget.item.copyWith(
-            title: _titleController.text,
-            description: _descriptionController.text,
-            status: _status,
-        );
+        final existing = widget.item;
 
-        // Navigator.pop closes this screen, and passes the edited item back
-        Navigator.pop(context, edited);
+        // Editing: copyWith keeps the id, project and created time
+        // New: Item(...) makes a fresh item in the project we were given
+        // Both run the same title rules
+        final Item result = existing == null
+            ? Item(
+                title: _titleController.text,
+                description: _descriptionController.text,
+                status: _status,
+                projectId: widget.projectId,
+            )
+            : existing.copyWith(
+                title: _titleController.text,
+                description: _descriptionController.text,
+                status: _status,
+            );
+
+        // Navigator.pop closes this screen, and passes the item back
+        Navigator.pop(context, result);
     }
 
     @override
@@ -81,9 +98,9 @@ class _ItemEditorScreenState extends State<ItemEditorScreen> {
                 // ListView scrolls if the window is too short
                 child: ListView(
                     children: [
-                        // The heading
-                        const Text3D(
-                            'EDIT ITEM',
+                        // The heading says which job this is
+                        Text3D(
+                            widget.item == null ? 'NEW ITEM' : 'EDIT ITEM',
                             colour: AppColours.textDim,
                             fontSize: 14,
                         ),

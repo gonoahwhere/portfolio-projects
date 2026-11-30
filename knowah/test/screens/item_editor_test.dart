@@ -118,4 +118,44 @@ void main() {
         // Close the database
         await tester.runAsync(() => database.close());
     });
+
+    // TC47: + New Item opens the editor, and saving it adds a new item
+    testWidgets('TC47: + New Item opens the editor and saves a new item', (tester) async {
+        // A fresh, empty database that lives only in memory
+        final database = AppDB(NativeDatabase.memory());
+
+        // Draw an empty Item list, passing it the database and the project it belongs to
+        await tester.pumpWidget(MaterialApp(
+            home: ItemListScreen(items: const [], database: database, projectId: 'project-1'),
+        ));
+
+        // Press + New Item, the editor screen should appear and it should say NEW ITEM
+        await tester.tap(find.text('+ New Item'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('item-editor-screen')), findsOneWidget);
+        expect(find.text('NEW ITEM'), findsOneWidget);
+
+        // Fill in the title and description
+        await tester.enterText(find.byKey(const Key('item-editor-title')), 'Wall Slide');
+        await tester.enterText(find.byKey(const Key('item-editor-description')), 'Slide down walls');
+
+        // Press Save, wait for the database to finish, then wait for the screen to close
+        await tester.tap(find.byKey(const Key('item-editor-save')));
+        await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 100)));
+        await tester.pumpAndSettle();
+
+        // The editor should be closed, and the new item should be in the list
+        expect(find.byKey(const Key('item-editor-screen')), findsNothing);
+        expect(find.text('Wall Slide'), findsWidgets);
+
+        // The new item should be saved in the database, in this project, with its description
+        final saved = await tester.runAsync(() => database.getItemsForProject('project-1'));
+        expect(saved!.length, 1);
+        expect(saved.first.title, 'Wall Slide');
+        expect(saved.first.description, 'Slide down walls');
+        expect(saved.first.projectId, 'project-1');
+
+        // Close the database
+        await tester.runAsync(() => database.close());
+    });
 }

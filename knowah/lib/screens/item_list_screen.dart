@@ -73,154 +73,33 @@ class _ItemListScreenState extends State<ItemListScreen> {
         _items = List.of(widget.items);
     }
 
-    // Asks for an item title in a pop up, saves the item, then adds it to the list
+    // Opens the editor empty, then saves the new item that comes back
     Future<void> _newItem() async {
-        // Holds whatever the user types, empty until something is typed
-        String enteredTitle = '';
-
-        // The message shown under the text box (null means no message)
-        // It lives out here so it is remembered when the pop up redraws
-        String? errorText;
-
-        // showDialog opens the pop up and 'await' waits until it is closed
-        // the answer is whatever the pop up was closed with, null if Cancel was pressed
-        final String? title = await showDialog<String>(
-            context: context,
-            // StatefulBuilder gives the pop up its own setState, so it can redraw it
-            builder: (context) => StatefulBuilder(
-                builder: (context, setDialogState) => AlertDialog(
-                    // Make the AlertDialog itself invisible so only our own 3D panel shows
-                    backgroundColor: Colors.transparent,
-                    elevation: 0,
-                    surfaceTintColor: Colors.transparent,
-                    // No built in padding, our panel does its own
-                    contentPadding: EdgeInsets.zero,
-                    content: SizedBox(
-                        // A fixed width, so the pop up doesn't stretch or squash
-                        width: 380,
-                        child: Padding(
-                            // Room on the right and bottom for the 3D edge
-                            padding: const EdgeInsets.only(right: 5, bottom: 5),
-                            child: Panel3D(
-                                // More space inside than a list row has
-                                padding: const EdgeInsets.all(24),
-                                child: Column(
-                                    // Only as tall as its contents
-                                    mainAxisSize: MainAxisSize.min,
-                                    // Stretches the text box and buttons to the full width
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                                    children: [
-                                        // The heading, centred
-                                        const Center(
-                                            child: Text3D(
-                                                'NEW ITEM',
-                                                colour: AppColours.textDim,
-                                                fontSize: 14,
-                                            ),
-                                        ),
-                                        const SizedBox(height: 16),
-
-                                        // The text box where the name is typed
-                                        TextField(
-                                            // The cursor starts inside the box
-                                            autofocus: true,
-                                            // The colour of the text being typed
-                                            style: const TextStyle(color: AppColours.text),
-                                            decoration: InputDecoration(
-                                                hintText: 'Item name',
-                                                hintStyle: const TextStyle(color: AppColours.textFaint),
-                                                // errorText shows the message under the box, nothing if it is null
-                                                errorText: errorText,
-                                                // The box border, slightly rounded, like the buttons
-                                                enabledBorder: OutlineInputBorder(
-                                                    borderRadius: BorderRadius.circular(4),
-                                                    borderSide: BorderSide(
-                                                        color: AppColours.textDim.withValues(alpha: 0.5),
-                                                    ),
-                                                ),
-
-                                                // Cyan while the cursor is inside the box
-                                                focusedBorder: OutlineInputBorder(
-                                                    borderRadius: BorderRadius.circular(4),
-                                                    borderSide: const BorderSide(color: AppColours.cyan),
-                                                ),
-
-                                                // Red when there is an error message
-                                                errorBorder: OutlineInputBorder(
-                                                    borderRadius: BorderRadius.circular(4),
-                                                    borderSide: const BorderSide(color: AppColours.red),
-                                                ),
-                                                focusedErrorBorder: OutlineInputBorder(
-                                                    borderRadius: BorderRadius.circular(4),
-                                                    borderSide: const BorderSide(color: AppColours.red),
-                                                ),
-                                            ),
-                                            // onChanged runs every time the user types, keeping the latest text
-                                            onChanged: (value) => enteredTitle = value,
-                                        ),
-                                        const SizedBox(height: 24),
-
-                                        // The two buttons, side by size
-                                        Row(
-                                            children: [
-                                                // Expanded gives each button an equal share of the width
-                                                Expanded(
-                                                    // Create checks the name, then closes the pop up and passes it back
-                                                    child: Button3D(
-                                                        label: 'Create',
-                                                        cyan: true,
-                                                        onPressed: () {
-                                                            // try: attempt to make the Item, which runs the name rules
-                                                            try {
-                                                                Item(title: enteredTitle);
-                                                                // No error, so the name is fine, close the pop up
-                                                                Navigator.pop(context, enteredTitle);
-                                                            } on ArgumentError catch (error) {
-                                                                // catch: the name broke a rule, so show its message
-                                                                // and keep the pop up open
-                                                                setDialogState(() => errorText = error.message.toString());
-                                                            }
-                                                        },
-                                                    ),
-                                                ),
-
-                                                // A gap wider than the 3D edge, so the buttons don't touch
-                                                const SizedBox(width: 20),
-                                                Expanded(
-                                                    // Cancel closes the pop up and passes back nothing (null)
-                                                    child: Button3D(
-                                                        label: 'Cancel',
-                                                        red: true,
-                                                        onPressed: () => Navigator.pop(context),
-                                                    ),
-                                                ),
-                                            ],
-                                        ),
-                                    ],
-                                ),
-                            ),
-                        ),
-                    )
-                ),
+        // Navigator.push opens the editor, and 'await' waits until it closes
+        // The answer is the new Item, null if Cancel was pressed
+        final Item? created = await Navigator.push<Item>(
+            context,
+            MaterialPageRoute(
+                // No item give, so the editor starts empty, and knows which project the item joins
+                builder: (context) => ItemEditorScreen(projectId: widget.projectId),
             ),
         );
 
         // null means Cancel was pressed, so there is nothing to save
-        if (title == null) return;
+        if (created == null) return;
 
         // A local copy, so Dart knows it isn't null below
         final database = widget.database;
         if (database == null) return;
 
-        // Make the item, check the title and save it in this project
-        final item = Item(title: title, projectId: widget.projectId);
-        await database.saveItem(item);
+        // Save the new item in the database
+        await database.saveItem(created);
 
-        // 'mounted' is false is the screen went away while we were waiting
+        // 'mounted' is false if the screen went away while we were waiting
         if (!mounted) return;
 
         // setState adds the item to the list and redraws the screen
-        setState(() => _items.add(item));
+        setState(() => _items.add(created));
     }
 
     // Asks 'are you sure?' and deletes the item only if the user confirms
