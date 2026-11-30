@@ -158,4 +158,36 @@ void main() {
         // Close the database
         await tester.runAsync(() => database.close());
     });
+
+    // TC48: pressing Save with an empty title shows a message, keeps the editor open and saves nothing
+    testWidgets('TC48: An empty title in the editor shows a message', (tester) async {
+        // A fresh, empty database that lives only in memory
+        final database = AppDB(NativeDatabase.memory());
+
+        // Draw an empty Item list, passing it the database and the project it belongs to
+        await tester.pumpWidget(MaterialApp(
+            home: ItemListScreen(items: const [], database: database, projectId: 'project-1'),
+        ));
+
+        // Press + New Item and wait for the editor to appear
+        await tester.tap(find.text('+ New Item'));
+        await tester.pumpAndSettle();
+
+        // Press Save without typing a title
+        await tester.tap(find.byKey(const Key('item-editor-save')));
+        await tester.pumpAndSettle();
+
+        // The message from the Item rule should be showing
+        expect(find.text('Title cannot be empty'), findsOneWidget);
+
+        // The editor should still be open, so the user can fix it
+        expect(find.byKey(const Key('item-editor-screen')), findsOneWidget);
+
+        // Nothing should have been saved to the database
+        final saved = await tester.runAsync(() => database.getItemsForProject('project-1'));
+        expect(saved, isEmpty);
+
+        // Close the database
+        await tester.runAsync(() => database.close());
+    });
 }

@@ -43,6 +43,9 @@ class _ItemEditorScreenState extends State<ItemEditorScreen> {
     // The status chosen in the dropdown
     late ItemStatus _status;
 
+    // The message shown under the title box, null means no message
+    String? _titleError;
+
     // initState runs once, when the screen is first created
     @override
     void initState() {
@@ -68,24 +71,30 @@ class _ItemEditorScreenState extends State<ItemEditorScreen> {
         // copyWith keeps the id, project and created time, and runs the title rules
         final existing = widget.item;
 
-        // Editing: copyWith keeps the id, project and created time
-        // New: Item(...) makes a fresh item in the project we were given
-        // Both run the same title rules
-        final Item result = existing == null
-            ? Item(
-                title: _titleController.text,
-                description: _descriptionController.text,
-                status: _status,
-                projectId: widget.projectId,
-            )
-            : existing.copyWith(
-                title: _titleController.text,
-                description: _descriptionController.text,
-                status: _status,
-            );
+        // try: attempt to make an item, which runs the title rules
+        try {
+            // Editing: copyWith keeps the id, project and created time
+            // New: Item(...) makes a fresh item in the project we were given
+            // Both run the same title rules
+            final Item result = existing == null
+                ? Item(
+                    title: _titleController.text,
+                    description: _descriptionController.text,
+                    status: _status,
+                    projectId: widget.projectId,
+                )
+                : existing.copyWith(
+                    title: _titleController.text,
+                    description: _descriptionController.text,
+                    status: _status,
+                );
 
-        // Navigator.pop closes this screen, and passes the item back
-        Navigator.pop(context, result);
+            // No error, Navigator.pop closes this screen, and passes the item back
+            Navigator.pop(context, result);
+        } on ArgumentError catch (error) {
+            // catch: the title broke a role, so show its message and keep the editor open
+            setState(() => _titleError = error.message.toString());
+        }
     }
 
     @override
@@ -113,11 +122,17 @@ class _ItemEditorScreenState extends State<ItemEditorScreen> {
                             style: const TextStyle(color: AppColours.text),
                             decoration: InputDecoration(
                                 labelText: 'Title',
+                                // errorText shows the message under the box, nothing if it null
+                                errorText: _titleError,
                                 // A rounded border
                                 border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(4)
                                 ),
                             ),
+                            // Typing again clears the message, do it doesn't stay after the user fixes it
+                            onChanged: (_) {
+                                if (_titleError != null) setState(() => _titleError = null);
+                            }
                         ),
                         const SizedBox(height: 16),
 

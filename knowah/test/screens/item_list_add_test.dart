@@ -36,10 +36,6 @@ void main() {
         // Type a title into the editor's title box
         await tester.enterText(find.byKey(const Key('item-editor-title')), 'Wall Slide');
 
-        // Press Create, and wait for the pop up to close
-        await tester.tap(find.text('Create'));
-        await tester.pumpAndSettle();
-
         // Press Save, wait for the database to save, then redraw
         await tester.tap(find.byKey(const Key('item-editor-save')));
         await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 100)));

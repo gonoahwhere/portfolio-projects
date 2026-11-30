@@ -413,3 +413,11 @@
 - Expected: pressing + New Item opens the same editor screen with empty boxes, filling it in and pressing Save adds the item to the list and saves it, in the open project
 - Failed first (Red): A101-new-item-red
 - Passes now (Green): A102-new-item-green
+
+## TC47: + New Item opens the editor and saves a new item
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/item_editor_test.dart
+- Expected: pressing Save with an empty title shows "Title cannot be empty" under the title box, keeps the editor open and saves nothing
+- Failed first (Red): A103-empty-title-red
+- Passes now (Green): A104-empty-title-green
