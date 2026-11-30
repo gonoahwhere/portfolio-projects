@@ -126,6 +126,18 @@ class AppDB extends _$AppDB {
         );
     }
 
+    // RENAME PROJECT: change the name of the project whos ID matches
+    Future<void> renameProject(String id, String newName) async {
+        // Making a Project runs the name rules (not empty, max 80) and throws if the name is bad
+        // 'async' turns that thrown error into a failed Future, which is what the test checks for
+        final checked = Project(id: id, name: newName);
+
+        // Change only the name column on the matching row,so the ID, last opened time and items are untouched
+        await (update(projectRows)..where((t) => t.id.equals(id))).write(
+            ProjectRowsCompanion(name: Value(checked.name)),
+        );
+    }
+
     // GET RECENT: the 3 most recently opened projects, with newest first
     Future<List<Project>> getRecentProjects() async {
         final query = select(projectRows)

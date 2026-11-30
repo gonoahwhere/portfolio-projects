@@ -52,7 +52,9 @@
 - Run 21: after the Menu started loading projects from the database, TC03, TC06 and TC07 stopped compiling (A61-regression-fail) and were updated to give the Menu a database, all tests now pass (A62-regression)
 - Run 22: end of the Menu and projects group, TC01 to TC03 and TC05 to TC28 all pass (A68-regression)
 - Run 23: after restyling the New Project pop up, TC01 to TC03 and TC05 to TC28 all pass (A69-refactor)
-- Run 24: after the items group (TC29 to TC34), the recent projects group (TC35 to TC40) and the Item list search (TC41), all tests pass (A90-regression)
+- Run 24: after the items group (TC29 to TC34), the recent projects group (TC35 to TC40) and the Item list search (TC41), all tests pass (A90-regression), full output in docs/test-results-run24.txt
+- Run 25: end of the item editing group (TC42 to TC48), plus TC49, all tests pass (A107-regression), full output in docs/test-results-run25.txt
+- Run 26: end of the project rename and delete group (TC49 to TC53), all tests pass (A116-regression), full output in docs/test-results-run26.txt
 - Repeat after each new screen or feature
 
 ## Refactors: Third step of Red, Green, Refactor
@@ -429,3 +431,35 @@
 - Expected: after deleting a project, its items are removed from the database, and other projects items are untouched
 - Failed first (Red): A105-project-delete-red
 - Passes now (Green): A107-project-delete-green
+
+## TC50: A recent project has a menu with Rename and Delete
+- Type: Acceptance
+- Category: Visual
+- Test file: test/screens/menu_project_options_test.dart
+- Expected: each project in the Menu's recent list has a menu button, and pressing it shows Rename and Delete
+- Failed first (Red): A108-project-menu-red
+- Passes now (Green): A109-project-menu-green
+
+## TC51: A project can be renamed in the database
+- Type: Unit
+- Category: System Status
+- Test file: test/database/menu_project_options_test.dart
+- Expected: each project in the Menu's recent list has a menu button, and pressing it shows Rename and Delete
+- Failed first (Red): A110-rename-project-red
+- Passes now (Green): A111-rename-project-green
+
+## TC52: Rename from the project's menu works, and a name longer than 80 characters or empty shows a message
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/menu_project_options_test.dart
+- Expected: choosing Rename opens a pop up with the current name, Save shows the new name in the recent list and in the database, and a name of more than 80 characters or empty show a message and changes nothing
+- Failed first (Red): A112-rename-menu-red
+- Passes now (Green): A113-rename-menu-green
+
+## TC53: Delete from the project's menu asks first, then removes the project and its items
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/menu_project_options_test.dart
+- Expected: choosing Delete opens a confirmation pop up, Cancel keeps the project and confirming removes the project from the Menu and the database, along with its items
+- Failed first (Red): A114-delete-menu-red
+- Passes now (Green): A115-delete-menu-green

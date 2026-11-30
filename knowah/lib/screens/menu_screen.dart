@@ -198,6 +198,244 @@ class _MenuScreenState extends State<MenuScreen> {
         await _loadProjects();
     }
 
+    // Asks for a new name in a pop up, saves it, then reloads the list
+    Future<void> _renameProject(Project project) async {
+        // Holds whatever is typed, starting with the current name
+        String enteredName = project.name;
+
+        // The message shown under the text box, null means no message
+        // Lives out here so it is remembered when the pop up redraws
+        String? errorText;
+
+        // showDialog opens the pop up, and 'await' waits until it is closed
+        // The answer is the new name, null if Cancel was pressed
+        final String? newName = await showDialog<String>(
+            context: context,
+            // StatefulBuilder gives the pop up its own setState, so it can redraw itself
+            builder: (context) => StatefulBuilder(
+                builder: (context, setDialogState) => AlertDialog(
+                    // Make the AlertDialog itself invisible so only our own 3D panel shows
+                    backgroundColor: Colors.transparent,
+                    elevation: 0,
+                    surfaceTintColor: Colors.transparent,
+                    // No built in padding, our panel does its own
+                    contentPadding: EdgeInsets.zero,
+                    content: SizedBox(
+                        // A fixed width, the same as the other pop ups
+                        width: 380,
+                        child: Padding(
+                            // Room on the right and bottom for the 3D edge
+                            padding: const EdgeInsets.only(right: 5, bottom: 5),
+                            child: Panel3D(
+                                // More space inside than a list row has
+                                padding: const EdgeInsets.all(24),
+                                child: Column(
+                                    // Only as tall as its contents
+                                    mainAxisSize: MainAxisSize.min,
+                                    // Stretches the text box and buttons to the full width
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                        // The heading, centred
+                                        const Center(
+                                            child: Text3D(
+                                                'RENAME PROJECT',
+                                                colour: AppColours.textDim,
+                                                fontSize: 14,
+                                            ),
+                                        ),
+                                        const SizedBox(height: 16),
+
+                                        // The text box, which opens with the current name already typed in
+                                        TextFormField(
+                                            // The cursor starts in the box
+                                            autofocus: true,
+                                            // initialValue is only used the first time the box is drawn
+                                            initialValue: project.name,
+                                            style: const TextStyle(color: AppColours.text),
+                                            decoration: InputDecoration(
+                                                hintText: 'Project name',
+                                                hintStyle: const TextStyle(color: AppColours.textFaint),
+                                                // errorText shows the message under the box, nothing if it null
+                                                errorText: errorText,
+                                                // The box border, slightly rounded, like the buttons
+                                                enabledBorder: OutlineInputBorder(
+                                                    borderRadius: BorderRadius.circular(4),
+                                                    borderSide: BorderSide(
+                                                        color: AppColours.textDim.withValues(alpha: 0.5)
+                                                    ),
+                                                ),
+                                                // Cyan while the cursor is inside the box
+                                                focusedBorder: OutlineInputBorder(
+                                                    borderRadius: BorderRadius.circular(4),
+                                                    borderSide: const BorderSide(color: AppColours.cyan),
+                                                ),
+                                                // Red when there is an error message
+                                                errorBorder: OutlineInputBorder(
+                                                    borderRadius: BorderRadius.circular(4),
+                                                    borderSide: const BorderSide(color: AppColours.red),
+                                                ),
+                                                focusedErrorBorder: OutlineInputBorder(
+                                                    borderRadius: BorderRadius.circular(4),
+                                                    borderSide: const BorderSide(color: AppColours.red),
+                                                ),
+                                            ),
+                                            // onChanged runs every time the user types, keeping the latest text
+                                            onChanged: (value) => enteredName = value,
+                                        ),
+                                        const SizedBox(height: 24),
+
+                                        // The two buttons, side by side
+                                        Row(
+                                            children: [
+                                                // Expanded gives each button an equal share of the width
+                                                Expanded(
+                                                    // Save checks the name, then closes the pop up and passes it back
+                                                    child: Button3D(
+                                                        label: 'Save',
+                                                        cyan: true,
+                                                        onPressed: () {
+                                                            // try: attempt to make a Project, which runes the name rules
+                                                            try {
+                                                                Project(name: enteredName);
+                                                                // No error, so the name is fine, close the pop up
+                                                                Navigator.pop(context, enteredName);
+                                                            } on ArgumentError catch (error) {
+                                                                // catch: the name broke a rule, so show its message and keep the pop up open
+                                                                setDialogState(() => errorText = error.message.toString());
+                                                            }
+                                                        },
+                                                    ),
+                                                ),
+                                                // A gap wider than the 3D edge, so the buttons don't touch
+                                                const SizedBox(width: 20),
+                                                Expanded(
+                                                    // Cancel closes the pop up and passes back nothing (null)
+                                                    child: Button3D(
+                                                        label: 'Cancel',
+                                                        red: true,
+                                                        onPressed: () => Navigator.pop(context),
+                                                    ),
+                                                ),
+                                            ],
+                                        ),
+                                    ],
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        );
+
+        // null means Cancel was pressed, so there is nothing to change
+        if (newName == null) return;
+
+        // Change the name in the database, this runs the name rules again, and wait for it
+        await widget.database.renameProject(project.id, newName);
+
+        // 'mounted' is false if the screen went away while we were waiting
+        if (!mounted) return;
+
+        // Reload the list so the new name appears
+        await _loadProjects();
+    }
+
+    // Asks 'are you sure?', and deletes the project and its items only if the user confirms
+    Future<void> _deleteProject(Project project) async {
+        // Count the items inside, so the question can say how many will be deleted
+        final itemCount = (await widget.database.getItemsForProject(project.id)).length;
+
+        // 'mounted' is false if the screen went away while we were waiting
+        if (!mounted) return;
+
+        // showDialog gives back true (Delete), false (Cancel) or null (closed another way)
+        final bool? confirmed = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+                // Make the AlertDialog itself invisible so only our own 3D panel shows
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                surfaceTintColor: Colors.transparent,
+                // No built in padding, our panel does its own
+                contentPadding: EdgeInsets.zero,
+                content: SizedBox(
+                    // A fixed width, the same as the other pop ups
+                    width: 380,
+                    child: Padding(
+                        // Room on the right and bottom for the 3D edge
+                        padding: const EdgeInsets.only(right: 5, bottom: 5),
+                        child: Panel3D(
+                            // More space inside than a list row has
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                                // Only as tall as its contents
+                                mainAxisSize: MainAxisSize.min,
+                                // Stretches the buttons to the full width
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                    // the heading, centred
+                                    const Center(
+                                        child: Text3D(
+                                            'DELETE PROJECT',
+                                            colour: AppColours.textDim,
+                                            fontSize: 14,
+                                        ),
+                                    ),
+                                    const SizedBox(height: 16),
+
+                                    // The question names the project and says how many items will be deleted
+                                    Center(
+                                        child: Text3D(
+                                            'Delete "${project.name}" and its $itemCount ${itemCount == 1 ? 'item' : 'items'}?',
+                                        ),
+                                    ),
+                                    const SizedBox(height: 24),
+
+                                    // The two buttons, side by side
+                                    Row(
+                                        children: [
+                                            // Expanded gives each button an equal share of the width
+                                            Expanded(
+                                                // Delete closes the pop up and passes back true
+                                                child: Button3D(
+                                                    label: 'Delete',
+                                                    red: true,
+                                                    onPressed: () => Navigator.pop(context, true),
+                                                ),
+                                            ),
+
+                                            // A gap wider than the 3D edge, so the buttons don't touch
+                                            const SizedBox(width: 20),
+                                            Expanded(
+                                                // Cancel closes the pop up and passes back false
+                                                child: Button3D(
+                                                    label: 'Cancel',
+                                                    onPressed: () => Navigator.pop(context, false),
+                                                ),
+                                            ),
+                                        ],
+                                    ),
+                                ],
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        );
+
+        // Anything other than a clear yes means the project stays
+        if (confirmed != true) return;
+
+        // Remove the project and its items (one transaction, from TC49), and wait for it
+        await widget.database.deleteProject(project.id);
+
+        // 'mounted' is false if the screen went away while we were waiting
+        if (!mounted) return;
+
+        // Reload the list so the project disappears
+        await _loadProjects();
+    }
+
     // Shows a search first pop up of projects, and opens the one the user chooses
     Future<void> _pickProject() async {
         // Every project (for the A to Z list and search), and the 3 most recently opened
@@ -532,16 +770,56 @@ class _MenuScreenState extends State<MenuScreen> {
                                                 ),
                                                 const SizedBox(height: 4),
 
-                                                // One button for every project loaded in from the database
-                                                // The ...[ ] puts a button and its spacing into the list together
+                                                // One row for every recent project, the project button, then its menu
+                                                // The ...[ ] puts a row and its spacing into the list together
                                                 for (final project in _projects) ... [
-                                                    Button3D(
-                                                        // The project's name is the button's text
-                                                        label: project.name,
-                                                        onPressed: () => _openProject(project),
+                                                    Row(
+                                                        children: [
+                                                            // Expanded makes the project button take all the free space
+                                                            Expanded(
+                                                                child: Button3D(
+                                                                    label: project.name,
+                                                                    onPressed: () => _openProject(project),
+                                                                ),
+                                                            ),
+                                                            // A gap wider than the 3D edge, so the menu doesn't touch the button
+                                                            const SizedBox(width: 10),
+
+                                                            // The ... menu for this project
+                                                            PopupMenuButton<String>(
+                                                                // The name tag the TC50 test ses to find this menu
+                                                                key: Key('project-menu-${project.id}'),
+                                                                // The three dots that are pressed to open the menu
+                                                                icon: const Icon(Icons.more_horiz, color: AppColours.textDim),
+                                                                // The colour of the open menu
+                                                                color: AppColours.panel2,
+                                                                // Runs when a choice is picked (Rename, Delete)
+                                                                onSelected: (choice) {
+                                                                    if (choice == 'rename') _renameProject(project);
+                                                                    if (choice == 'delete') _deleteProject(project);
+                                                                },
+                                                                // The list of choices in the menu
+                                                                itemBuilder: (context) => [
+                                                                    PopupMenuItem(
+                                                                        value: 'rename',
+                                                                        child: Text(
+                                                                            'Rename',
+                                                                            style: TextStyle(color: AppColours.text)
+                                                                        ),
+                                                                    ),
+                                                                    PopupMenuItem(
+                                                                        value: 'delete',
+                                                                        child: Text(
+                                                                            'Delete',
+                                                                            style: TextStyle(color: AppColours.text)
+                                                                        ),
+                                                                    ),
+                                                                ],
+                                                            ),
+                                                        ],
                                                     ),
                                                     const SizedBox(height: 14),
-                                                ]
+                                                ],
                                             ],
                                         ),
                                     ),

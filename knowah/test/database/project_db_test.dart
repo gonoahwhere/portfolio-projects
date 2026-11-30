@@ -85,4 +85,49 @@ void main() {
         expect(keptItems.length, 1);
         expect(keptItems.first.title, 'Card Draw');
     });
+
+    // TC51: renaming a project changes its name, and keeps its ID and its items
+    test('TC51a: Renaming a project keeps its ID and its items', () async {
+        // A project with one item inside it
+        final project = Project(name: 'Side-Scroller');
+        await database.saveProject(project);
+        await database.saveItem(Item(title: 'Double Jump', projectId: project.id));
+
+        // Rename it
+        await database.renameProject(project.id, 'Platformer');
+
+        // Looking it up by the same ID should give teh new name
+        final found = await database.getProjectById(project.id);
+        expect(found?.name, 'Platformer');
+
+        // The item inside should still be there
+        final items = await database.getItemsForProject(project.id);
+        expect(items.length, 1);
+    });
+
+    // TC51 (rule): renaming to an empty name is refused, and the old name stays
+    test('TC51b: Renaming a project to an empty name is refused', () async {
+        final project = Project(name: 'Side-Scroller');
+        await database.saveProject(project);
+
+        // expectLater waits for the rename to finish, then checks that it threw an error
+        await expectLater(database.renameProject(project.id, ''), throwsArgumentError);
+
+        // The old name should be untouched
+        final found = await database.getProjectById(project.id);
+        expect(found?.name, 'Side-Scroller');
+    });
+
+    // TC51 (rule): renaming to a name longer than 80 characters is refused, and the old name stays
+    test('TC51c: Renaming to a name longer than 80 characters is refused', () async {
+        final project = Project(name: 'Side-Scroller');
+        await database.saveProject(project);
+
+        // expectLater waits for the rename to finish, then checks that it threw an error
+        await expectLater(database.renameProject(project.id, 'a' * 81), throwsArgumentError);
+
+        // The old name should be untouched
+        final found = await database.getProjectById(project.id);
+        expect(found?.name, 'Side-Scroller');
+    });
 }
