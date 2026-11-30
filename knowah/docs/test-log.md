@@ -414,10 +414,18 @@
 - Failed first (Red): A101-new-item-red
 - Passes now (Green): A102-new-item-green
 
-## TC47: + New Item opens the editor and saves a new item
+## TC48: + New Item opens the editor and saves a new item
 - Type: Acceptance
 - Category: Input
 - Test file: test/screens/item_editor_test.dart
 - Expected: pressing Save with an empty title shows "Title cannot be empty" under the title box, keeps the editor open and saves nothing
 - Failed first (Red): A103-empty-title-red
 - Passes now (Green): A104-empty-title-green
+
+## TC49: Deleting a project also deletes its items
+- Type: Unit
+- Category: System Status
+- Test file: test/database/project_db_test.dart
+- Expected: after deleting a project, its items are removed from the database, and other projects items are untouched
+- Failed first (Red): A105-project-delete-red
+- Passes now (Green): A107-project-delete-green

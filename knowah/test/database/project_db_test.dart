@@ -4,9 +4,10 @@ import 'package:drift/native.dart';
 // flutter_test gives us test(), expect() and the checks used below
 import 'package:flutter_test/flutter_test.dart';
 
-// The database that is about to be built doesn't exist yet, so the tests fail
+// The database, the Item it saves and the project it saves into
 import 'package:knowah/database/app_db.dart';
 import 'package:knowah/models/project.dart';
+import 'package:knowah/models/item.dart';
 
 void main() {
     // 'late' means this gets its value later, in setUp
@@ -59,5 +60,29 @@ void main() {
         // The list is empty, and looking it by ID finds nothing
         expect(await database.getAllProjects(), isEmpty);
         expect(await database.getProjectById(project.id), isNull);
+    });
+
+    // TC49: deleting a project also deletes its items, and leaves other projects items alone
+    test('TC49: Deleting a project also deletes its items', () async {
+        // Two projects, each with one item
+        final doomed = Project(name: 'Side-Scroller');
+        final kept = Project(name: 'Card Battler');
+
+        await database.saveProject(doomed);
+        await database.saveProject(kept);
+
+        await database.saveItem(Item(title: 'Double Jump', projectId: doomed.id));
+        await database.saveItem(Item(title: 'Card Draw', projectId: kept.id));
+
+        // Delete the first project
+        await database.deleteProject(doomed.id);
+
+        // Its items should be gone too
+        expect(await database.getItemsForProject(doomed.id), isEmpty);
+
+        // The other projects items should still be there
+        final keptItems = await database.getItemsForProject(kept.id);
+        expect(keptItems.length, 1);
+        expect(keptItems.first.title, 'Card Draw');
     });
 }

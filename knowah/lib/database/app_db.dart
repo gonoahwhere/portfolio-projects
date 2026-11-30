@@ -103,9 +103,16 @@ class AppDB extends _$AppDB {
         return Project(id: row.id, name: row.name);
     }
 
-    // DELETE: remove the row whos ID matches
+    // DELETE PROJECT: remove the project and every item inside it
     Future<void> deleteProject(String id) async {
-        await (delete(projectRows)..where((t) => t.id.equals(id))).go();
+        // A transaction makes the two deletes happen together, or not at all
+        await transaction(() async {
+            // First remove the items that belong to this project
+            await (delete(itemRows)..where((t) => t.projectId.equals(id))).go();
+
+            // Then remove the project itself
+            await (delete(projectRows)..where((t) => t.id.equals(id))).go();
+        });
     }
 
     // MARK OPENED: record the time a project was opened
