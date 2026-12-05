@@ -8,6 +8,10 @@ import 'package:knowah/models/project.dart';
 // The Item that is saved to and loaded from the database
 import 'package:knowah/models/item.dart';
 
+// The Tag that is saved to and load from the database, and the colours it can have
+import 'package:knowah/models/tag.dart';
+import 'package:knowah/themes/tag_colour.dart';
+
 // This line points at a file that Drift will write
 // Will be underlined in red until the file exists
 part 'app_db.g.dart';
@@ -51,15 +55,47 @@ class ItemRows extends Table {
     Set<Column> get primaryKey => {id};
 }
 
+// The TAGS table, one row for every tag, in every project
+// Called 'TagRows' for the same reason as 'ProjectRows' and 'ItemRows', Drift makes a class
+// from the table name, and it shouldn't clash with the Tag class
+class TagRows extends Table {
+    // The tag's own ID, and the ID of the project it belongs to
+    TextColumn get id => text()();
+    TextColumn get projectId => text()();
+
+    // The tag's name
+    TextColumn get name => text()();
+
+    // The colour stored as text, like 'violet'
+    // TagColour.fromName turns it back into a colour when the tag is read
+    TextColumn get colour => text()();
+
+    // The ID is the primary key, as no two rows can share an ID
+    @override
+    Set<Column> get primaryKey => {id};
+}
+
+// The ITEM TAGS table, one row for every tag put on an item
+// An item can have many tags, and a tag can be on many items, so each pair gets a row
+class ItemTagRows extends Table {
+    // The item, and the tag that is on it
+    TextColumn get itemId => text()();
+    TextColumn get tagId => text()();
+
+    // The pair is the primary key, so the same tag can only be on the same item once
+    @override
+    Set<Column> get primaryKey => {itemId, tagId};
+}
+
 // The DATABASE tells Drift which tables it contians
-@DriftDatabase(tables: [ProjectRows, ItemRows])
+@DriftDatabase(tables: [ProjectRows, ItemRows, TagRows, ItemTagRows])
 class AppDB extends _$AppDB {
     // Tests pass in an in memory database file instead of a real file
     AppDB([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'knowah'));
 
     // Bump this number everytime the tables change
     @override
-    int get schemaVersion => 4;
+    int get schemaVersion => 6;
 
     // What to do when an older database file is opened
     // 'from' is the version the file was made with
@@ -79,6 +115,16 @@ class AppDB extends _$AppDB {
             // Files made before version 4 have no description column, so add it
             if (from < 4) {
                 await migrator.addColumn(itemRows, itemRows.description);
+            }
+
+            // Files made before version 5 have no tags table, so add it
+            if (from < 5) {
+                await migrator.createTable(tagRows);
+            }
+
+            // Files made before version 6 have no item tags table, so add it
+            if (from < 6) {
+                await migrator.createTable(itemTagRows);
             }
         },
     );
@@ -107,10 +153,16 @@ class AppDB extends _$AppDB {
     Future<void> deleteProject(String id) async {
         // A transaction makes the two deletes happen together, or not at all
         await transaction(() async {
-            // First remove the items that belong to this project
-            await (delete(itemRows)..where((t) => t.projectId.equals(id))).go();
+            // Find the IDs of this project's items, so their tag links can be removed
+            // .map picks just the id out of each row
+            final itemIds = await (select(itemRows)..where((t) => t.projectId.equals(id)))
+                .map((row) => row.id)
+                .get();
 
-            // Then remove the project itself
+            // Remove the tag links, then the items, then the tags, then the project itself
+            await (delete(itemTagRows)..where((t) => t.itemId.isIn(itemIds))).go();
+            await (delete(itemRows)..where((t) => t.projectId.equals(id))).go();
+            await (delete(tagRows)..where((t) => t.projectId.equals(id))).go();
             await (delete(projectRows)..where((t) => t.id.equals(id))).go();
         });
     }
@@ -189,8 +241,125 @@ class AppDB extends _$AppDB {
         )).toList();
     }
 
-    // DELETE ITEM: remove the row whos id matches
+    // DELETE ITEM: remove the item, and its tag links, the tags themselves stay
     Future<void> deleteItem(String id) async {
-        await (delete(itemRows)..where((t) => t.id.equals(id))).go();
+        // A transaction makes the two deletes happen together or not at all
+        await transaction(() async {
+            await (delete(itemTagRows)..where((t) => t.itemId.equals(id))).go();
+            await (delete(itemRows)..where((t) => t.id.equals(id))).go();
+        });
+    }
+
+    // SAVE TAG: insert the tag, or update it if the ID already exists
+    Future<void> saveTag(Tag tag) async {
+        // A tag with no project has nowhere to live, so refuse it
+        if (tag.projectId == null) {
+            throw ArgumentError('A tag must belong to a project');
+        }
+
+        // Look at the other tags in this project
+        final existing = await getTagsForProject(tag.projectId!);
+
+        // A clash means a tag that has the same name but different IDs, ignoring capitalisation
+        // Leaving out the tag's own ID means a tag can be saved again, for example with a new colour
+        final clash = existing.any(
+            (other) => other.id != tag.id && other.name.toLowerCase() == tag.name.toLowerCase(),
+        );
+
+        if (clash) {
+            throw ArgumentError('A tag with that name already exists');
+        }
+
+        await into(tagRows).insertOnConflictUpdate(
+            TagRowsCompanion.insert(
+                id: tag.id,
+                projectId: tag.projectId!,
+                name: tag.name,
+                // .name turns TagColour.pink into the text 'pink'
+                colour: tag.colour.name,
+            ),
+        );
+    }
+
+    // GET TAGS: read the rows whose projectId matches, and turn each into a Tag
+    Future<List<Tag>> getTagsForProject(String projectId) async {
+        final query = select(tagRows)
+            ..where((t) => t.projectId.equals(projectId))
+            // A to Z, so the tags always come back in the same order
+            ..orderBy([(t) => OrderingTerm.asc(t.name)]);
+
+        final rows = await query.get();
+
+        return rows.map((row) => Tag(
+            id: row.id,
+            name: row.name,
+            // fromName turns the text 'pink' back into TagColour.pink
+            colour: TagColour.fromName(row.colour),
+            projectId: row.projectId,
+        )).toList();
+    }
+
+    // ADD TAG TO ITEM: put a tag on an item
+    Future<void> addTagToItem(String itemId, String tagId) async {
+        await into(itemTagRows).insert(
+            ItemTagRowsCompanion.insert(itemId: itemId, tagId: tagId),
+            // insertOrIgnore skips the pair if it already exists there, instead of crashing
+            mode: InsertMode.insertOrIgnore,
+        );
+    }
+
+    // REMOVE TAG FROM ITEM: take a tag off an item, the tag itself stays
+    Future<void> removeTagFromItem(String itemId, String tagId) async {
+        // Delete the row only if both the item and the tag match
+        await (delete(itemTagRows)..where((t) => t.itemId.equals(itemId) & t.tagId.equals(tagId))).go();
+    }
+
+    // SET TAGS FOR ITEM: make the item's tags exactly the ones given
+    Future<void> setTagsForItem(String itemId, List<String> tagIds) async {
+        // A transaction makes the changes happen together, or not at all
+        await transaction(() async {
+            // Take every tag off the item first
+            await (delete(itemTagRows)..where((t) => t.itemId.equals(itemId))).go();
+
+            // Then put the chosen tags back on
+            for (final tagId in tagIds) {
+                await into(itemTagRows).insert(
+                    ItemTagRowsCompanion.insert(itemId: itemId, tagId: tagId),
+                    mode: InsertMode.insertOrIgnore,
+                );
+            }
+        });
+    }
+
+    // GET TAGS FOR ITEM: the tags that are on one item
+    Future<List<Tag>> getTagsForItem(String itemId) async {
+        // A join reads from two tables at once, for each pair belonging to this item
+        // It finds the full tag row with the matching ID
+        final query = select(tagRows).join([innerJoin(itemTagRows, itemTagRows.tagId.equalsExp(tagRows.id))])
+            ..where(itemTagRows.itemId.equals(itemId))
+            // A to Z, so the tags always come back in the same order
+            ..orderBy([OrderingTerm.asc(tagRows.name)]);
+
+        final rows = await query.get();
+
+        // readTable picks the tag's part out of each joined row
+        return rows.map((joined) {
+            final row = joined.readTable(tagRows);
+            return Tag(
+                id: row.id,
+                name: row.name,
+                colour: TagColour.fromName(row.colour),
+                projectId: row.projectId,
+            );
+        }).toList();
+    }
+
+    // DELETE TAG: remove the tag, and take it off every item that had it
+    Future<void> deleteTag(String id) async {
+        // A transaction makes the two deletes happen together or not at all
+        await transaction(() async {
+            await (delete(itemTagRows)..where((t) => t.tagId.equals(id))).go();
+            await (delete(tagRows)..where((t) => t.id.equals(id))).go();
+        });
     }
 }

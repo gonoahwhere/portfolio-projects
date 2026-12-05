@@ -96,7 +96,7 @@ void main() {
         // Rename it
         await database.renameProject(project.id, 'Platformer');
 
-        // Looking it up by the same ID should give teh new name
+        // Looking it up by the same ID should give the new name
         final found = await database.getProjectById(project.id);
         expect(found?.name, 'Platformer');
 

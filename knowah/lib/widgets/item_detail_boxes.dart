@@ -13,6 +13,10 @@ import 'package:knowah/widgets/panel_3d.dart';
 import 'package:knowah/widgets/text_3d.dart';
 import 'package:knowah/widgets/button_3d.dart';
 
+// The Tag, and the chip that shows one
+import 'package:knowah/models/tag.dart';
+import 'package:knowah/widgets/tag_chip.dart';
+
 // Turns a status like ItemStatus.draft into the text 'Draft'
 String statusLabel(ItemStatus status) {
     // status.name is 'draft', so capitilisation is needed for the first letter
@@ -45,6 +49,9 @@ class ItemDetailBoxes extends StatelessWidget {
     // All the links, only show the ones that start from this item
     final List<Link> links;
 
+    // The tags on this item
+    final List<Tag> tags;
+
     // What happens when Delete is pressed, null means no Delete button is shown
     final VoidCallback? onDelete;
 
@@ -55,6 +62,7 @@ class ItemDetailBoxes extends StatelessWidget {
         super.key, 
         required this.item, 
         this.links = const [],
+        this.tags = const [],
         this.onDelete,
         this.onEdit,
     });
@@ -86,6 +94,17 @@ class ItemDetailBoxes extends StatelessWidget {
                     // Box 2: the status
                     const SizedBox(height: 14),
                     Panel3D(child: Text3D(statusLabel(current.status))),
+
+                    // The tags on this item, as coloured chips if it has any
+                    if (tags.isNotEmpty) ... [
+                        const SizedBox(height: 14),
+                        // Wrap puts the chips side by side, and drops to a new line when full
+                        Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [for (final tag in tags) TagChip(tag: tag)],
+                        ),
+                    ],
 
                     // One box for every link that starts from this item
                     for (final link in links.where((l) => l.from == current)) ...[

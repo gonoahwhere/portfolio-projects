@@ -9,6 +9,9 @@ import 'package:knowah/models/link.dart';
 import 'package:knowah/widgets/button_3d.dart';
 import 'package:knowah/widgets/item_detail_boxes.dart';
 
+// The Tag, so this screen can be passed the item's tags
+import 'package:knowah/models/tag.dart';
+
 // Shows one item on its own screen
 // Used when the window is too narrow for the side panel
 // StatelessWidget because it never changes once it is drawn
@@ -19,7 +22,15 @@ class ItemDetailsScreen extends StatelessWidget {
     // All the links, so the screen can show this item's links
     final List<Link> links;
 
-    const ItemDetailsScreen({super.key, required this.item, this.links = const []});
+    // The tags on this item, passed in like the links
+    final List<Tag> tags;
+
+    const ItemDetailsScreen({
+        super.key, 
+        required this.item, 
+        this.links = const [],
+        this.tags = const [],
+    });
 
     @override
     Widget build(BuildContext context) {
@@ -50,7 +61,7 @@ class ItemDetailsScreen extends StatelessWidget {
                         const SizedBox(height: 20),
 
                         // The same boxes the side panel uses
-                        ItemDetailBoxes(item: item, links: links),
+                        ItemDetailBoxes(item: item, links: links, tags: tags),
                     ],
                 ),
             ),

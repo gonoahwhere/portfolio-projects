@@ -17,6 +17,9 @@ import 'package:knowah/database/app_db.dart';
 // The Project that comes back from the database
 import 'package:knowah/models/project.dart';
 
+// The Tag, so the Menu can hold each item's tags
+import 'package:knowah/models/tag.dart';
+
 // The Menu is the first screen the user sees
 // StatefulWidget because it changes while the app runs (the list of projects load in)
 class MenuScreen extends StatefulWidget {
@@ -631,34 +634,41 @@ class _MenuScreenState extends State<MenuScreen> {
         await _openProject(chosen);
     }
 
-    // Marks a project as opened, loads its items, and opens the Item list with them
+    // Marks a project as opened, loads its items and their tags, and opens the Item list with them
     Future<void> _openProject(Project project) async {
-        // record that this project was just opened, so it moves to the top of the recent list
+        // Record that this project was just opened, so it moves to the top of the recent list
         await widget.database.markProjectOpened(project.id);
 
-        // Ask the database for only this project's items, and wait
+        // Ask the database for only this project's items, and wait for the answer
         final items = await widget.database.getItemsForProject(project.id);
+
+        // The tags on each item, kept in a Map
+        // The key is the item's ID, so the value is its list of tags
+        final itemTags = <String, List<Tag>>{};
+        for (final item in items) {
+            itemTags[item.id] = await widget.database.getTagsForItem(item.id);
+        }
 
         // 'mounted' is false if the screen went away while we were waiting
         if (!mounted) return;
 
-        // Navigator.push moves to a new screen
+        // 'await' on Navigator.push waits until the Item list is closed again
         await Navigator.push(
             context,
             MaterialPageRoute(
-                // The Item list, passed in this project's items, the database and the project's ID
+                // The Item List, passed this project's items and their tags, the database and the project's ID
                 builder: (context) => ItemListScreen(
                     items: items,
+                    itemTags: itemTags,
                     database: widget.database,
                     projectId: project.id,
                 ),
             ),
         );
 
-        // 'mounted' is false is the screen went away while waiting
         if (!mounted) return;
 
-        // We are back on the Menu, so reload the list in its new order
+        // Reload the list
         await _loadProjects();
     }
 

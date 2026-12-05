@@ -26,6 +26,10 @@ import 'package:knowah/screens/item_editor_screen.dart';
 // The database, so the screen can save a new item
 import 'package:knowah/database/app_db.dart';
 
+// The Tag, and the chip that shows one
+import 'package:knowah/models/tag.dart';
+import 'package:knowah/widgets/tag_chip.dart';
+
 // The Item list shows every item in the project
 // StatefulWidget because it changes while the app runs (which item is selected)
 class ItemListScreen extends StatefulWidget {
@@ -41,13 +45,17 @@ class ItemListScreen extends StatefulWidget {
     // The links between those items, handed in the same way
     final List<Link> links;
 
+    // The tags on each item, passed in like the links
+    final Map<String, List<Tag>> itemTags;
+
     // links is optional, starts as an empty list, earlier tests still work
     const ItemListScreen({
         super.key,
         this.database,
         this.projectId,
         required this.items,
-        this.links = const []
+        this.links = const [],
+        this.itemTags = const {},
     });
 
     @override
@@ -62,6 +70,9 @@ class _ItemListScreenState extends State<ItemListScreen> {
     // The screen's own list of items, which new items get added t
     List<Item> _items = [];
 
+    // The screen's own copy of each item's tags
+    Map<String, List<Tag>> _itemTags = {};
+
     // What the user has typed in the search box, empty until something is typed
     String _query = '';
     
@@ -71,35 +82,46 @@ class _ItemListScreenState extends State<ItemListScreen> {
         super.initState();
         // List.of makes a copy, so the list we were passed is never changed
         _items = List.of(widget.items);
+        // Copy the tags passed in, so the list we were passed is never changed
+        _itemTags = {
+            for (final entry in widget.itemTags.entries) 
+                entry.key: List.of(entry.value)
+        };
     }
 
-    // Opens the editor empty, then saves the new item that comes back
+    // Opens the editor empty, then saves the new item and its tags that comes back
     Future<void> _newItem() async {
-        // Navigator.push opens the editor, and 'await' waits until it closes
-        // The answer is the new Item, null if Cancel was pressed
-        final Item? created = await Navigator.push<Item>(
+        // The answer is teh new item with its tags, null if Cancel was pressed
+        final ItemEditResult? created = await Navigator.push<ItemEditResult>(
             context,
             MaterialPageRoute(
-                // No item give, so the editor starts empty, and knows which project the item joins
-                builder: (context) => ItemEditorScreen(projectId: widget.projectId),
+                // No item given, so the editor starts empty, and knows which project the item joins
+                builder: (context) => ItemEditorScreen(
+                    projectId: widget.projectId,
+                    database: widget.database,
+                ),
             ),
         );
 
         // null means Cancel was pressed, so there is nothing to save
         if (created == null) return;
-
+        
         // A local copy, so Dart knows it isn't null below
         final database = widget.database;
         if (database == null) return;
 
-        // Save the new item in the database
-        await database.saveItem(created);
+        // Save the new item, then its tags
+        await database.saveItem(created.item);
+        await database.setTagsForItem(created.item.id, created.tags.map((t) => t.id).toList());
 
         // 'mounted' is false if the screen went away while we were waiting
         if (!mounted) return;
 
-        // setState adds the item to the list and redraws the screen
-        setState(() => _items.add(created));
+        // setState adds the item and its tags to the screen's copies and redraws the screen
+        setState(() {
+            _items.add(created.item);
+            _itemTags[created.item.id] = created.tags;
+        });
     }
 
     // Asks 'are you sure?' and deletes the item only if the user confirms
@@ -197,34 +219,41 @@ class _ItemListScreenState extends State<ItemListScreen> {
         });
     }
 
-    // Opens the editor, then saves whatever comes back
+    // Opens the editor, then saves the edited item and its tags that comes back
     Future<void> _editItem(Item item) async {
-        // Navigator.push opens the edit, and 'await' waits until it closes
-        // The answer is the edited Item, null if Cancel was pressed
-        final Item? edited = await Navigator.push<Item>(
+        // The answer is teh edited item with its tags, null if Cancel was pressed
+        final ItemEditResult? edited = await Navigator.push<ItemEditResult>(
             context,
-            MaterialPageRoute(builder: (context) => ItemEditorScreen(item: item)),
+            MaterialPageRoute(
+                builder: (context) => ItemEditorScreen(
+                    item: item,
+                    database: widget.database,
+                    // The tags the item has now, switched on when the editor opens
+                    selectedTags: _itemTags[item.id] ?? const [],
+                ),
+            ),
         );
 
-        // Null means Cancel was pressed, so there is nothing to save
+        // null means Cancel was pressed, so there is nothing to save
         if (edited == null) return;
 
         // A local copy, so Dart knows it isn't null below
         final database = widget.database;
         if (database == null) return;
 
-        // The edited item has the same Id, so this replaces the stored one
-        await database.saveItem(edited);
+        // The edited item has the same ID, so this replaces the stored one
+        await database.saveItem(edited.item);
+        await database.setTagsForItem(edited.item.id, edited.tags.map((t) => t.id).toList());
 
         // 'mounted' is false if the screen went away while we were waiting
         if (!mounted) return;
 
-        // Swap the edited item into the list in place of the old one, and select it
-        // Without this, the details panel would still show the old title
+        // Swap the edited item and its tags in, and select it
         setState(() {
             final index = _items.indexWhere((i) => i.id == item.id);
-            if (index != -1) _items[index] = edited;
-            _selected = edited;
+            if (index != -1) _items[index] = edited.item;
+            _itemTags[edited.item.id] = edited.tags;
+            _selected = edited.item;
         });
     }
 
@@ -353,6 +382,8 @@ class _ItemListScreenState extends State<ItemListScreen> {
 
     // One row in the list
     Widget _itemRow(Item item, bool isWide) {
+        // The tags on this item, empty list if it has none
+        final tags = _itemTags[item.id] ?? const <Tag>[];
         return Padding(
             // Space between one row and the next
             // Bigger than 8 so the 3D edges don't touch the next row
@@ -371,26 +402,50 @@ class _ItemListScreenState extends State<ItemListScreen> {
                         Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (context) => ItemDetailsScreen(item: item, links: widget.links),
+                                builder: (context) => ItemDetailsScreen(
+                                    item: item, 
+                                    links: widget.links, 
+                                    // The tags on this item, an empty list if it has none
+                                    tags: _itemTags[item.id] ?? const [],
+                                ),
                             ),
                         );
                     }
                 },
-                // Row puts the title on the left and the status on the right
-                child: Row(
+                // Column stacks the title row above the tag chips
+                child: Column(
+                    // Lines everything up on the left
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                        // Expanded makes the title take all the free space
-                        // which pushes the status over to the right edge
-                        Expanded(child: Text3D(
-                            colour: AppColours.text,
-                            item.title
-                            )
+                        // Row puts the title on the left and the status on the right
+                        Row(
+                            children: [
+                                // Expanded makes the title take all the free space
+                                // which pushes the status over to the right edge
+                                Expanded(
+                                    child: Text3D(
+                                        item.title,
+                                        colour: AppColours.text,
+                                    )
+                                ),
+
+                                // The status, in a quieter grey-blue colour
+                                Text3D(
+                                    statusLabel(item.status),
+                                    colour: AppColours.textDim
+                                ),
+                            ],
                         ),
-                        // The status, in a quieter grey-blue colour
-                        Text3D(
-                            statusLabel(item.status),
-                            colour: AppColours.textDim,
-                        ),
+
+                        // The tag chips under the title, only if the item has any
+                        if (tags.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [for (final tag in tags) TagChip(tag: tag)],
+                            ),
+                        ],
                     ],
                 ),
             ),
@@ -409,6 +464,9 @@ class _ItemListScreenState extends State<ItemListScreen> {
             child: ItemDetailBoxes(
                 item: _selected,
                 links: widget.links,
+                tags: _selected == null 
+                    ? const [] 
+                    : (_itemTags[_selected!.id] ?? const []),
                 onEdit: (_selected != null && widget.database != null)
                     ? () => _editItem(_selected!)
                     : null,

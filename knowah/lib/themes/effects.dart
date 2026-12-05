@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 // Knowah colours
 import 'package:knowah/themes/app_colours.dart';
 
+// The tag colours, so text in a tag colour can get that colour's own shadow
+import 'package:knowah/themes/tag_colour.dart';
+
 // Builds a solid 'extruded' 3D look for text
 // color = the colour of the 3D edge
 // depth = how many pixels thick the edge is
@@ -25,6 +28,12 @@ Color shadowFor(Color textColour) {
     if (textColour == AppColours.cyan) return AppColours.cyanShadow;
     // Grey-blue text gets the dark gey-blue edge
     if (textColour == AppColours.textDim) return AppColours.textDimShadow;
+
+    // Text in a tag colour gets that tag colour's own shadow
+    for (final tagColour in TagColour.values) {
+        if (textColour == tagColour.colour) return tagColour.shadow;
+    }
+    
     // Everything else gets the lighter edge
     return AppColours.textShadow;
 }

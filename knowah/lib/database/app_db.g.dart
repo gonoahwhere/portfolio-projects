@@ -627,16 +627,536 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
   }
 }
 
+class $TagRowsTable extends TagRows with TableInfo<$TagRowsTable, TagRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TagRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _projectIdMeta = const VerificationMeta(
+    'projectId',
+  );
+  @override
+  late final GeneratedColumn<String> projectId = GeneratedColumn<String>(
+    'project_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _colourMeta = const VerificationMeta('colour');
+  @override
+  late final GeneratedColumn<String> colour = GeneratedColumn<String>(
+    'colour',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, projectId, name, colour];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tag_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TagRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('project_id')) {
+      context.handle(
+        _projectIdMeta,
+        projectId.isAcceptableOrUnknown(data['project_id']!, _projectIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_projectIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('colour')) {
+      context.handle(
+        _colourMeta,
+        colour.isAcceptableOrUnknown(data['colour']!, _colourMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_colourMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TagRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TagRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      projectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}project_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      colour: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}colour'],
+      )!,
+    );
+  }
+
+  @override
+  $TagRowsTable createAlias(String alias) {
+    return $TagRowsTable(attachedDatabase, alias);
+  }
+}
+
+class TagRow extends DataClass implements Insertable<TagRow> {
+  final String id;
+  final String projectId;
+  final String name;
+  final String colour;
+  const TagRow({
+    required this.id,
+    required this.projectId,
+    required this.name,
+    required this.colour,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['project_id'] = Variable<String>(projectId);
+    map['name'] = Variable<String>(name);
+    map['colour'] = Variable<String>(colour);
+    return map;
+  }
+
+  TagRowsCompanion toCompanion(bool nullToAbsent) {
+    return TagRowsCompanion(
+      id: Value(id),
+      projectId: Value(projectId),
+      name: Value(name),
+      colour: Value(colour),
+    );
+  }
+
+  factory TagRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TagRow(
+      id: serializer.fromJson<String>(json['id']),
+      projectId: serializer.fromJson<String>(json['projectId']),
+      name: serializer.fromJson<String>(json['name']),
+      colour: serializer.fromJson<String>(json['colour']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'projectId': serializer.toJson<String>(projectId),
+      'name': serializer.toJson<String>(name),
+      'colour': serializer.toJson<String>(colour),
+    };
+  }
+
+  TagRow copyWith({
+    String? id,
+    String? projectId,
+    String? name,
+    String? colour,
+  }) => TagRow(
+    id: id ?? this.id,
+    projectId: projectId ?? this.projectId,
+    name: name ?? this.name,
+    colour: colour ?? this.colour,
+  );
+  TagRow copyWithCompanion(TagRowsCompanion data) {
+    return TagRow(
+      id: data.id.present ? data.id.value : this.id,
+      projectId: data.projectId.present ? data.projectId.value : this.projectId,
+      name: data.name.present ? data.name.value : this.name,
+      colour: data.colour.present ? data.colour.value : this.colour,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TagRow(')
+          ..write('id: $id, ')
+          ..write('projectId: $projectId, ')
+          ..write('name: $name, ')
+          ..write('colour: $colour')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, projectId, name, colour);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TagRow &&
+          other.id == this.id &&
+          other.projectId == this.projectId &&
+          other.name == this.name &&
+          other.colour == this.colour);
+}
+
+class TagRowsCompanion extends UpdateCompanion<TagRow> {
+  final Value<String> id;
+  final Value<String> projectId;
+  final Value<String> name;
+  final Value<String> colour;
+  final Value<int> rowid;
+  const TagRowsCompanion({
+    this.id = const Value.absent(),
+    this.projectId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.colour = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TagRowsCompanion.insert({
+    required String id,
+    required String projectId,
+    required String name,
+    required String colour,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       projectId = Value(projectId),
+       name = Value(name),
+       colour = Value(colour);
+  static Insertable<TagRow> custom({
+    Expression<String>? id,
+    Expression<String>? projectId,
+    Expression<String>? name,
+    Expression<String>? colour,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (projectId != null) 'project_id': projectId,
+      if (name != null) 'name': name,
+      if (colour != null) 'colour': colour,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TagRowsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? projectId,
+    Value<String>? name,
+    Value<String>? colour,
+    Value<int>? rowid,
+  }) {
+    return TagRowsCompanion(
+      id: id ?? this.id,
+      projectId: projectId ?? this.projectId,
+      name: name ?? this.name,
+      colour: colour ?? this.colour,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (projectId.present) {
+      map['project_id'] = Variable<String>(projectId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (colour.present) {
+      map['colour'] = Variable<String>(colour.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TagRowsCompanion(')
+          ..write('id: $id, ')
+          ..write('projectId: $projectId, ')
+          ..write('name: $name, ')
+          ..write('colour: $colour, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ItemTagRowsTable extends ItemTagRows
+    with TableInfo<$ItemTagRowsTable, ItemTagRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ItemTagRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tagIdMeta = const VerificationMeta('tagId');
+  @override
+  late final GeneratedColumn<String> tagId = GeneratedColumn<String>(
+    'tag_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [itemId, tagId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'item_tag_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ItemTagRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('tag_id')) {
+      context.handle(
+        _tagIdMeta,
+        tagId.isAcceptableOrUnknown(data['tag_id']!, _tagIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tagIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {itemId, tagId};
+  @override
+  ItemTagRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ItemTagRow(
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      tagId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tag_id'],
+      )!,
+    );
+  }
+
+  @override
+  $ItemTagRowsTable createAlias(String alias) {
+    return $ItemTagRowsTable(attachedDatabase, alias);
+  }
+}
+
+class ItemTagRow extends DataClass implements Insertable<ItemTagRow> {
+  final String itemId;
+  final String tagId;
+  const ItemTagRow({required this.itemId, required this.tagId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['item_id'] = Variable<String>(itemId);
+    map['tag_id'] = Variable<String>(tagId);
+    return map;
+  }
+
+  ItemTagRowsCompanion toCompanion(bool nullToAbsent) {
+    return ItemTagRowsCompanion(itemId: Value(itemId), tagId: Value(tagId));
+  }
+
+  factory ItemTagRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ItemTagRow(
+      itemId: serializer.fromJson<String>(json['itemId']),
+      tagId: serializer.fromJson<String>(json['tagId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'itemId': serializer.toJson<String>(itemId),
+      'tagId': serializer.toJson<String>(tagId),
+    };
+  }
+
+  ItemTagRow copyWith({String? itemId, String? tagId}) =>
+      ItemTagRow(itemId: itemId ?? this.itemId, tagId: tagId ?? this.tagId);
+  ItemTagRow copyWithCompanion(ItemTagRowsCompanion data) {
+    return ItemTagRow(
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      tagId: data.tagId.present ? data.tagId.value : this.tagId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ItemTagRow(')
+          ..write('itemId: $itemId, ')
+          ..write('tagId: $tagId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(itemId, tagId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ItemTagRow &&
+          other.itemId == this.itemId &&
+          other.tagId == this.tagId);
+}
+
+class ItemTagRowsCompanion extends UpdateCompanion<ItemTagRow> {
+  final Value<String> itemId;
+  final Value<String> tagId;
+  final Value<int> rowid;
+  const ItemTagRowsCompanion({
+    this.itemId = const Value.absent(),
+    this.tagId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ItemTagRowsCompanion.insert({
+    required String itemId,
+    required String tagId,
+    this.rowid = const Value.absent(),
+  }) : itemId = Value(itemId),
+       tagId = Value(tagId);
+  static Insertable<ItemTagRow> custom({
+    Expression<String>? itemId,
+    Expression<String>? tagId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (itemId != null) 'item_id': itemId,
+      if (tagId != null) 'tag_id': tagId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ItemTagRowsCompanion copyWith({
+    Value<String>? itemId,
+    Value<String>? tagId,
+    Value<int>? rowid,
+  }) {
+    return ItemTagRowsCompanion(
+      itemId: itemId ?? this.itemId,
+      tagId: tagId ?? this.tagId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (tagId.present) {
+      map['tag_id'] = Variable<String>(tagId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ItemTagRowsCompanion(')
+          ..write('itemId: $itemId, ')
+          ..write('tagId: $tagId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDB extends GeneratedDatabase {
   _$AppDB(QueryExecutor e) : super(e);
   $AppDBManager get managers => $AppDBManager(this);
   late final $ProjectRowsTable projectRows = $ProjectRowsTable(this);
   late final $ItemRowsTable itemRows = $ItemRowsTable(this);
+  late final $TagRowsTable tagRows = $TagRowsTable(this);
+  late final $ItemTagRowsTable itemTagRows = $ItemTagRowsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [projectRows, itemRows];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    projectRows,
+    itemRows,
+    tagRows,
+    itemTagRows,
+  ];
 }
 
 typedef $$ProjectRowsTableCreateCompanionBuilder =
@@ -1008,6 +1528,328 @@ typedef $$ItemRowsTableProcessedTableManager =
       ItemRow,
       PrefetchHooks Function()
     >;
+typedef $$TagRowsTableCreateCompanionBuilder = TagRowsCompanion Function({
+  required String id,
+  required String projectId,
+  required String name,
+  required String colour,
+  Value<int> rowid,
+});
+typedef $$TagRowsTableUpdateCompanionBuilder = TagRowsCompanion Function({
+  Value<String> id,
+  Value<String> projectId,
+  Value<String> name,
+  Value<String> colour,
+  Value<int> rowid,
+});
+
+class $$TagRowsTableFilterComposer extends Composer<_$AppDB, $TagRowsTable> {
+  $$TagRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get colour => $composableBuilder(
+    column: $table.colour,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TagRowsTableOrderingComposer extends Composer<_$AppDB, $TagRowsTable> {
+  $$TagRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get colour => $composableBuilder(
+    column: $table.colour,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TagRowsTableAnnotationComposer
+    extends Composer<_$AppDB, $TagRowsTable> {
+  $$TagRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get projectId =>
+      $composableBuilder(column: $table.projectId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get colour =>
+      $composableBuilder(column: $table.colour, builder: (column) => column);
+}
+
+class $$TagRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDB,
+          $TagRowsTable,
+          TagRow,
+          $$TagRowsTableFilterComposer,
+          $$TagRowsTableOrderingComposer,
+          $$TagRowsTableAnnotationComposer,
+          $$TagRowsTableCreateCompanionBuilder,
+          $$TagRowsTableUpdateCompanionBuilder,
+          (TagRow, BaseReferences<_$AppDB, $TagRowsTable, TagRow>),
+          TagRow,
+          PrefetchHooks Function()
+        > {
+  $$TagRowsTableTableManager(_$AppDB db, $TagRowsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TagRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TagRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TagRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> projectId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> colour = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TagRowsCompanion(
+                id: id,
+                projectId: projectId,
+                name: name,
+                colour: colour,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String projectId,
+                required String name,
+                required String colour,
+                Value<int> rowid = const Value.absent(),
+              }) => TagRowsCompanion.insert(
+                id: id,
+                projectId: projectId,
+                name: name,
+                colour: colour,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TagRowsTable, TagRow>(table),
+                  BaseReferences<_$AppDB, $TagRowsTable, TagRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TagRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDB,
+      $TagRowsTable,
+      TagRow,
+      $$TagRowsTableFilterComposer,
+      $$TagRowsTableOrderingComposer,
+      $$TagRowsTableAnnotationComposer,
+      $$TagRowsTableCreateCompanionBuilder,
+      $$TagRowsTableUpdateCompanionBuilder,
+      (TagRow, BaseReferences<_$AppDB, $TagRowsTable, TagRow>),
+      TagRow,
+      PrefetchHooks Function()
+    >;
+typedef $$ItemTagRowsTableCreateCompanionBuilder =
+    ItemTagRowsCompanion Function({
+      required String itemId,
+      required String tagId,
+      Value<int> rowid,
+    });
+typedef $$ItemTagRowsTableUpdateCompanionBuilder =
+    ItemTagRowsCompanion Function({
+      Value<String> itemId,
+      Value<String> tagId,
+      Value<int> rowid,
+    });
+
+class $$ItemTagRowsTableFilterComposer
+    extends Composer<_$AppDB, $ItemTagRowsTable> {
+  $$ItemTagRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tagId => $composableBuilder(
+    column: $table.tagId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ItemTagRowsTableOrderingComposer
+    extends Composer<_$AppDB, $ItemTagRowsTable> {
+  $$ItemTagRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tagId => $composableBuilder(
+    column: $table.tagId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ItemTagRowsTableAnnotationComposer
+    extends Composer<_$AppDB, $ItemTagRowsTable> {
+  $$ItemTagRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<String> get tagId =>
+      $composableBuilder(column: $table.tagId, builder: (column) => column);
+}
+
+class $$ItemTagRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDB,
+          $ItemTagRowsTable,
+          ItemTagRow,
+          $$ItemTagRowsTableFilterComposer,
+          $$ItemTagRowsTableOrderingComposer,
+          $$ItemTagRowsTableAnnotationComposer,
+          $$ItemTagRowsTableCreateCompanionBuilder,
+          $$ItemTagRowsTableUpdateCompanionBuilder,
+          (ItemTagRow, BaseReferences<_$AppDB, $ItemTagRowsTable, ItemTagRow>),
+          ItemTagRow,
+          PrefetchHooks Function()
+        > {
+  $$ItemTagRowsTableTableManager(_$AppDB db, $ItemTagRowsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ItemTagRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ItemTagRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ItemTagRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> itemId = const Value.absent(),
+                Value<String> tagId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ItemTagRowsCompanion(
+                itemId: itemId,
+                tagId: tagId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String itemId,
+                required String tagId,
+                Value<int> rowid = const Value.absent(),
+              }) => ItemTagRowsCompanion.insert(
+                itemId: itemId,
+                tagId: tagId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ItemTagRowsTable, ItemTagRow>(table),
+                  BaseReferences<_$AppDB, $ItemTagRowsTable, ItemTagRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ItemTagRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDB,
+      $ItemTagRowsTable,
+      ItemTagRow,
+      $$ItemTagRowsTableFilterComposer,
+      $$ItemTagRowsTableOrderingComposer,
+      $$ItemTagRowsTableAnnotationComposer,
+      $$ItemTagRowsTableCreateCompanionBuilder,
+      $$ItemTagRowsTableUpdateCompanionBuilder,
+      (ItemTagRow, BaseReferences<_$AppDB, $ItemTagRowsTable, ItemTagRow>),
+      ItemTagRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDBManager {
   final _$AppDB _db;
@@ -1016,4 +1858,8 @@ class $AppDBManager {
       $$ProjectRowsTableTableManager(_db, _db.projectRows);
   $$ItemRowsTableTableManager get itemRows =>
       $$ItemRowsTableTableManager(_db, _db.itemRows);
+  $$TagRowsTableTableManager get tagRows =>
+      $$TagRowsTableTableManager(_db, _db.tagRows);
+  $$ItemTagRowsTableTableManager get itemTagRows =>
+      $$ItemTagRowsTableTableManager(_db, _db.itemTagRows);
 }

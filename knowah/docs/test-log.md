@@ -208,7 +208,7 @@
 - Failed first (Red): A54-project-red
 - Passes now (Green): A55-project-green
 
-## TC22: Projects get unique IDs, and a give ID is kept
+## TC22: Projects get unique IDs, and a given ID is kept
 - Type: Unit
 - Category: Input
 - Test file: test/models/project_test.dart
@@ -268,11 +268,11 @@
 - Type: Unit
 - Category: Input
 - Test file: test/models/item_test.dart
-- Expected: an Item created wtih a project ID returns that same project ID
+- Expected: an Item created with a project ID returns that same project ID
 - Failed first (Red): A70-item-project-red
 - Passes now (Green): A71-item-project-green
 
-## TC30: An item saves to teh database and loads again, an an item without a project is refused
+## TC30: An item saves to the database and loads again, an an item without a project is refused
 - Type: Unit
 - Category: System Status
 - Test file: test/database/item_db_test.dart
@@ -288,7 +288,7 @@
 - Failed first (Red): A74-open-project-red
 - Passes now (Green): A75-open-project-green
 
-## TC32: Adding an item shows it in the list and saves in
+## TC32: Adding an item shows it in the list and saves it to the project
 - Type: Acceptance
 - Category: Input
 - Test file: test/screens/item_list_add_test.dart
@@ -300,7 +300,7 @@
 - Type: Acceptance
 - Category: Input
 - Test file: test/screens/item_list_delete_test.dart
-- Expected: pressing Delete on a selected item opens a confirmation pop up, and Cancel sloses it with the item still saved
+- Expected: pressing Delete on a selected item opens a confirmation pop up, and Cancel closes it with the item still saved
 - Failed first (Red): A78-delete-red
 - Passes now (Green): A79-delete-green
 
@@ -340,7 +340,7 @@
 - Type: Acceptance
 - Category: Input
 - Test file: test/screens/menu_recent_order_test.dart
-- Expected: after opening a project and coming back, that project is first in the recent list
+- Expected: after clicking Open Project and coming back, that project is first in the recent list
 - Failed first (Red): A82-menu-order-red
 - Passes now (Green): A83-menu-order-green
 
@@ -416,11 +416,11 @@
 - Failed first (Red): A101-new-item-red
 - Passes now (Green): A102-new-item-green
 
-## TC48: + New Item opens the editor and saves a new item
+## TC48: + New Item follows the same Item rules
 - Type: Acceptance
 - Category: Input
 - Test file: test/screens/item_editor_test.dart
-- Expected: pressing Save with an empty title shows "Title cannot be empty" under the title box, keeps the editor open and saves nothing
+- Expected: pressing Save with an empty title shows "Title cannot be empty", a title over 80 characters shows "Title cannot be more than 80 characters", under the title box and keeps the editor open saving nothing
 - Failed first (Red): A103-empty-title-red
 - Passes now (Green): A104-empty-title-green
 
@@ -463,3 +463,75 @@
 - Expected: choosing Delete opens a confirmation pop up, Cancel keeps the project and confirming removes the project from the Menu and the database, along with its items
 - Failed first (Red): A114-delete-menu-red
 - Passes now (Green): A115-delete-menu-green
+
+## TC54: Tag colours: each has its own shadow, saved names turn back into colours, and 3D text uses the right edge
+- Type: Unit
+- Category: Visual
+- Test file: test/themes/tag_colour_test.dart
+- Expected: every tag colour is different and has a shadow that differs from it, a saved colour turns back into the same colour, unknown names fall back to violet and each tag has its own shadow
+- Failed first (Red): A117-tag-colour-red
+- Passes now (Green): A118-tag-colour-green
+
+## TC55: A Tag has a name, a colour and an ID, and the name rules apply
+- Type: Unit
+- Category: Input
+- Test file: test/models/tag_test.dart
+- Expected: creating a Tag with an empty name or a name over 24 characters throws an error, each new Tag gets a unique ID and a given Id is kept, the colour defaults to violet and a given colour is kept
+- Failed first (Red): A119-tag-red
+- Passes now (Green): A120-tag-green
+
+## TC56: Tags save to the database, and a duplicate name in a project is refused
+- Type: Unit
+- Category: System Status
+- Test file: test/database/tag_db_test.dart
+- Expected: a saved tag loads back with its Id, name, colour and project, a name already used in the project is refused but allowed in other projects, a tag without a project is refused and saving the same tag again replaces it
+- Failed first (Red): A121-tag-db-red
+- Passes now (Green): A122-tag-db-green
+
+## TC57: Tags can be put on items, and the delete rule keeps the data clear
+- Type: Unit
+- Category: System Status
+- Test file: test/database/item_tag_db_test.dart
+- Expected: a tag can be put on an item and loads back with it, adding the same time twice makes no duplicate. a tag can be taken off an item while the tag stays, deleting a tag removes it from items while the items stay. deleting an item removes its tag links while the tags stay, deleting a project also deletes its tags and tag links
+- Failed first (Red): A123-item-tag-red
+- Passes now (Green): A124-item-tag-green
+
+## TC58: An item's tags are shown as coloured chips
+- Type: Acceptance
+- Category: Visual
+- Test file: test/screens/item_tags_display_test.dart
+- Expected: each item row shows its tags by name in the tag's colour, and the details panel shows the tags of the selected item
+- Failed first (Red): A125-tag-chip-red
+- Passes now (Green): A126-tag-chip-green
+
+## TC59: Opening a project loads its items tags
+- Type: Acceptance
+- Category: System Status
+- Test file: test/screens/menu_open_tags_test.dart
+- Expected: opening a project loads each item's tas from the database, and the Item list shows them as chips
+- Failed first (Red): A127-tag-load-red
+- Passes now (Green): A128-tag-load-green
+
+## TC60: Tags can be switched on and off in the editor
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/item_editor_tags_test.dart
+- Expected: the editor shows the project's tags as chips, tapping one switches it on or off, and Save keeps the choice in the database and on screen, with the tag itself unchanged
+- Failed first (Red): A129-editor-tags-red
+- Passes now (Green): A130-editor-tags-green
+
+## TC61: A new tag can be created in the editor
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/item_editor_new_tag_test.dart
+- Expected: the editor offers every tag colour as a swatch, typing a name, picking a colour and pressing Add creates the tag in the project in that colour and switches it on for the item, an empty name, name longer than 24 characters and a duplicate name all show messages and create nothing
+- Failed first (Red): A131-new-tag-red
+- Passes now (Green): A132-new-tag-green
+
+## TC62: The narrow details screen shows the item's tags
+- Type: Acceptance
+- Category: Visual
+- Test file: test/screens/item_tags_display_test.dart
+- Expected: on a narrow window, tapping an item opens its details screen, which shows the item's tags as chips
+- Failed first (Red): A133-narrow-tag-red
+- Passes now (Green): A134-narrow-tag-green
