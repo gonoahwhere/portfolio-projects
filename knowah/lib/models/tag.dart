@@ -1,5 +1,5 @@
-// Gives access to Random, used to make the ID
-import 'dart:math';
+// The ID helper
+import 'package:knowah/models/ids.dart';
 
 // The colours a tag can have
 import 'package:knowah/themes/tag_colour.dart';
@@ -27,7 +27,7 @@ class Tag {
         required this.name,
         this.colour = TagColour.violet,
         this.projectId,
-    }) : id = id ?? _newId() {
+    }) : id = id ?? newId() {
         // Reject an empty name (rule: name is required)
         if (name.isEmpty) {
             throw ArgumentError('Name cannot be empty');
@@ -37,13 +37,5 @@ class Tag {
         if (name.length > maxNameLength) {
             throw ArgumentError('Name cannot be longer than $maxNameLength characters');
         }
-    }
-
-    // Makes a new ID from the current time plus a random number
-    // 'static' means it belongs to the Tag class itself, not to one Tag
-    static String _newId() {
-        final time = DateTime.now().microsecondsSinceEpoch;
-        final random = Random().nextInt(1 << 32);
-        return '$time-$random';
     }
 }

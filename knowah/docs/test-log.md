@@ -55,6 +55,8 @@
 - Run 24: after the items group (TC29 to TC34), the recent projects group (TC35 to TC40) and the Item list search (TC41), all tests pass (A90-regression), full output in docs/test-results-run24.txt
 - Run 25: end of the item editing group (TC42 to TC48), plus TC49, all tests pass (A107-regression), full output in docs/test-results-run25.txt
 - Run 26: end of the project rename and delete group (TC49 to TC53), all tests pass (A116-regression), full output in docs/test-results-run26.txt
+- Run 27: end of the tags group (TC54 to TC62), all test pass (A135-regression), full output in docs/test-results-run27.txt
+- Run 28: afer the ID helper refactor, all tests pass (A136-refactor), full output in docs/test-results/run28.txt
 - Repeat after each new screen or feature
 
 ## Refactors: Third step of Red, Green, Refactor
@@ -66,6 +68,8 @@
 - Refactor 6: Sidebar logo centred (checked by regression Run 11, A29-regression)
 - Refactor 7: Detail boxes moved into one shared widget used by the side panel and the details screen (checked by regression Run 17, A47-regression)
 - Refactor 8: New Project pop up restyled with Panel3D, Button3D and Text3D to match the rest of the app (checked by regression Run 23, A69-refactor)
+- Refactor 9: Delete item pop up restyled with Panel3D, Button3D and Text3D to match the rest of the app (checked by Run 24, A90-regression)
+- Refactor 10: The ID helper moved into one shared function, used by Item, Project and Tag (checked by Run 28, A136-refactor)
 
 ## Manual Check: Projects survive closing and reopening the app
 - Type: Acceptance

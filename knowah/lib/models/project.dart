@@ -1,5 +1,5 @@
-// Gives access to Random, used to make the ID
-import 'dart:math';
+// The ID helper
+import 'package:knowah/models/ids.dart';
 
 // A Project is the general form every new project starts from
 class Project {
@@ -16,7 +16,7 @@ class Project {
     Project({
         String? id,
         required this.name,
-    }) : id = id ?? _newId() {
+    }) : id = id ?? newId() {
         // Reject any empty name (rule: name is required)
         if (name.isEmpty) {
             throw ArgumentError('Name cannot be empty');
@@ -26,15 +26,5 @@ class Project {
         if (name.length > 80) {
             throw ArgumentError('Name cannot be longer than 80 characters');
         }
-    }
-
-    // Makes a new ID from the current time plus a random number
-    // The time keeps IDs different over time, the random part keeps two
-    // projects made at the same moment, or on different devices different
-    // 'static' means it belongs to the Project class itself, not to one Project
-    static String _newId() {
-        final time = DateTime.now().microsecondsSinceEpoch;
-        final random = Random().nextInt(1 << 32);
-        return '$time-$random';
     }
 }

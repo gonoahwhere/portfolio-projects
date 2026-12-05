@@ -1,5 +1,5 @@
-// Gives access to Random, used to make the ID
-import 'dart:math';
+// The ID helper
+import 'package:knowah/models/ids.dart';
 
 // The possible statuses an Item can have
 // An enum is a fixed list of choices, so nobody can type a status that doesn't exist
@@ -40,7 +40,7 @@ class Item {
         DateTime? editedAt,
         this.projectId,
         this.description = '',
-    }) : id = id ?? _newId(),
+    }) : id = id ?? newId(),
         createdAt = createdAt ?? DateTime.now() {
             // A new Item has not been edited yet, so editedAt starts the same as createdAt
             this.editedAt = editedAt ?? this.createdAt;
@@ -76,15 +76,5 @@ class Item {
             // An edit moves the edited time forward to now
             editedAt: DateTime.now(),
         );
-    }
-
-    // Makes a new ID from the current time plus a random number
-    // The time keeps IDs different over time, the ranodm part keeps two
-    // items made at the same moment, or on different devices different
-    // 'static' means it belongs to the Item class itself, not to one Item
-    static String _newId() {
-        final time = DateTime.now().microsecondsSinceEpoch;
-        final random = Random().nextInt(1 << 32);
-        return '$time-$random';
     }
 }
