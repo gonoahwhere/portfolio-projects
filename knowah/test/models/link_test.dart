@@ -42,5 +42,15 @@ void main() {
                 throwsArgumentError,
             );
         });
+
+        // TC65: two separate copies of the same item still count as the same item
+        test('TC65a: Link rejects linking an item to a copy of itself', () {
+            final original = Item(title: 'Double Jump', id: 'item-1');
+
+            // A second Item object with the same ID, such as one loaded again from the database
+            final copy = Item(title: 'Double Jump', id: 'item-1');
+
+            expect(() => Link(type: LinkType.relatedTo, from: original, to: copy), throwsArgumentError);
+        });
     });
 }

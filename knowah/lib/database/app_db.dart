@@ -12,6 +12,9 @@ import 'package:knowah/models/item.dart';
 import 'package:knowah/models/tag.dart';
 import 'package:knowah/themes/tag_colour.dart';
 
+// The link and its types, saved to and loaded from the database
+import 'package:knowah/models/link.dart';
+
 // This line points at a file that Drift will write
 // Will be underlined in red until the file exists
 part 'app_db.g.dart';
@@ -87,15 +90,31 @@ class ItemTagRows extends Table {
     Set<Column> get primaryKey => {itemId, tagId};
 }
 
+// The LINKS table: one row for every link between two items
+// Called 'LinkRows' for the same reason as the other tables, Drift makes a class
+// from the table name, and it shouldn't clash with the Link class
+class LinkRows extends Table {
+    // The item and link starts from, and the item it points to
+    TextColumn get fromId => text()();
+    TextColumn get toId => text()();
+
+    // The type stored as text, like 'introducedIn'
+    TextColumn get linkType => text()();
+
+    // All three together are the primary key, so the same link can only exist once
+    @override
+    Set<Column> get primaryKey => {fromId, toId, linkType};
+}
+
 // The DATABASE tells Drift which tables it contians
-@DriftDatabase(tables: [ProjectRows, ItemRows, TagRows, ItemTagRows])
+@DriftDatabase(tables: [ProjectRows, ItemRows, TagRows, ItemTagRows, LinkRows])
 class AppDB extends _$AppDB {
     // Tests pass in an in memory database file instead of a real file
     AppDB([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'knowah'));
 
     // Bump this number everytime the tables change
     @override
-    int get schemaVersion => 6;
+    int get schemaVersion => 7;
 
     // What to do when an older database file is opened
     // 'from' is the version the file was made with
@@ -125,6 +144,11 @@ class AppDB extends _$AppDB {
             // Files made before version 6 have no item tags table, so add it
             if (from < 6) {
                 await migrator.createTable(itemTagRows);
+            }
+
+            // Files made before version 7 have no links table, so add
+            if (from < 7) {
+                await migrator.createTable(linkRows);
             }
         },
     );
@@ -164,6 +188,9 @@ class AppDB extends _$AppDB {
             await (delete(itemRows)..where((t) => t.projectId.equals(id))).go();
             await (delete(tagRows)..where((t) => t.projectId.equals(id))).go();
             await (delete(projectRows)..where((t) => t.id.equals(id))).go();
+
+            // Remote the links that start from or end at this project's items
+            await (delete(linkRows)..where((t) => t.fromId.isIn(itemIds) | t.toId.isIn(itemIds))).go();
         });
     }
 
@@ -171,7 +198,7 @@ class AppDB extends _$AppDB {
     // 'when' is option, no time given means 'right now', and tests give a time
     // so they can control the order
     Future<void> markProjectOpened(String id, [DateTime? when]) async {
-        // update(...).write changes only the columns we give it, on the matching row
+        // update(...).write changes only the columns its given, on the matching row
         await (update(projectRows)..where((t) => t.id.equals(id))).write(
             // Value(...) is how Drift marks a column as 'set this one'
             ProjectRowsCompanion(lastOpenedAt: Value(when ?? DateTime.now())),
@@ -243,10 +270,11 @@ class AppDB extends _$AppDB {
 
     // DELETE ITEM: remove the item, and its tag links, the tags themselves stay
     Future<void> deleteItem(String id) async {
-        // A transaction makes the two deletes happen together or not at all
+        // A transaction makes the deletes happen together or not at all
         await transaction(() async {
             await (delete(itemTagRows)..where((t) => t.itemId.equals(id))).go();
             await (delete(itemRows)..where((t) => t.id.equals(id))).go();
+            await (delete(linkRows)..where((t) => t.fromId.equals(id) | t.toId.equals(id))).go();
         });
     }
 
@@ -361,5 +389,56 @@ class AppDB extends _$AppDB {
             await (delete(itemTagRows)..where((t) => t.tagId.equals(id))).go();
             await (delete(tagRows)..where((t) => t.id.equals(id))).go();
         });
+    }
+
+    // SAVE LINK: store a link between two items
+    Future<void> saveLink(Link link) async {
+        // Look for a link with the same start, end and type
+        final existing = await (select(linkRows)
+            ..where((t) =>
+                t.fromId.equals(link.from.id) &
+                t.toId.equals(link.to.id) &
+                t.linkType.equals(link.type.name)))
+            .getSingleOrNull();
+
+        // The same two items cannot have the same link twice
+        if (existing != null) {
+            throw ArgumentError('That link already exists');
+        }
+
+        await into(linkRows).insert(
+            LinkRowsCompanion.insert(
+                fromId: link.from.id,
+                toId: link.to.id,
+                // .name turns LinkType.introducedIn into the text 'introducedIn'
+                linkType: link.type.name,
+            ),
+        );
+    }
+
+    // GET LINKS: the link between a project's items, rebuilt as Link objects
+    Future<List<Link>> getLinksForProject(String projectId) async {
+        // A link joins two items, so load the project's items
+        // The Map lets us find an item quickly by ID
+        final items = await getItemsForProject(projectId);
+        final itemsById = {for (final item in items) item.id: item};
+
+        // Read the link rows that start from one of those items
+        final rows = await (select(linkRows)..where((t) => t.fromId.isIn(itemsById.keys))).get();
+
+        final links = <Link>[];
+
+        for (final row in rows) {
+            final from = itemsById[row.fromId];
+            final to = itemsById[row.toId];
+
+            // Skip a link whose item's can't be found
+            // This should not happen but it prevents the app crashing
+            if (from == null || to == null) continue;
+
+            // byName turns the text 'introducedIn' back itno LinkType.introducedIn
+            links.add(Link(type: LinkType.values.byName(row.linkType), from: from, to: to));
+        }
+        return links;
     }
 }

@@ -117,7 +117,7 @@ class _ItemEditorScreenState extends State<ItemEditorScreen> {
 
         final tags = await database.getTagsForProject(projectId);
 
-        // 'mounted' is false if the screen went away while we were waiting
+        // 'mounted' is false if the screen went away while waiting
         if (!mounted) return;
 
         setState(() => _availableTags = tags);
@@ -166,7 +166,7 @@ class _ItemEditorScreenState extends State<ItemEditorScreen> {
         // try: attempt to make an item, which runs the title rules
         try {
             // Editing: copyWith keeps the id, project and created time
-            // New: Item(...) makes a fresh item in the project we were given
+            // New: Item(...) makes a fresh item in the given project
             // Both run the same title rules
             final Item result = existing == null
                 ? Item(
@@ -293,7 +293,7 @@ class _ItemEditorScreenState extends State<ItemEditorScreen> {
                                                             // The name tag the TC60 test uses to find this chip
                                                             key: Key('item-editor-tag-${tag.id}'),
                                                             // remove gives back true if the tag was on
-                                                            // and false if it wasn't there, in which case we add it
+                                                            // and false if it wasn't there, in which case, add it
                                                             onTap: () => setState(() {
                                                                 if (!_selectedTagIds.remove(tag.id)) {
                                                                     _selectedTagIds.add(tag.id);

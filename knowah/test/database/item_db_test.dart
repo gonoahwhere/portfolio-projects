@@ -40,7 +40,7 @@ void main() {
         final loaded = await database.getItemsForProject('project-1');
         expect(loaded.length, 1);
 
-        // The loaded item should have everything we saved
+        // The loaded item should have everything saved
         // it is a new Item object, so the details are compared, not the object itself
         expect(loaded.first.id, item.id);
         expect(loaded.first.title, 'Double Jump');

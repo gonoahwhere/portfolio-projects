@@ -8,7 +8,7 @@ import 'package:knowah/widgets/button_3d.dart';
 import 'package:knowah/widgets/panel_3d.dart';
 import 'package:knowah/widgets/text_3d.dart';
 
-// The screen we are moving to
+// The screen to move to
 import 'package:knowah/screens/item_list_screen.dart';
 
 // The database the Menu reads its projects from
@@ -336,7 +336,7 @@ class _MenuScreenState extends State<MenuScreen> {
         // Change the name in the database, this runs the name rules again, and wait for it
         await widget.database.renameProject(project.id, newName);
 
-        // 'mounted' is false if the screen went away while we were waiting
+        // 'mounted' is false if the screen went away while waiting
         if (!mounted) return;
 
         // Reload the list so the new name appears
@@ -348,7 +348,7 @@ class _MenuScreenState extends State<MenuScreen> {
         // Count the items inside, so the question can say how many will be deleted
         final itemCount = (await widget.database.getItemsForProject(project.id)).length;
 
-        // 'mounted' is false if the screen went away while we were waiting
+        // 'mounted' is false if the screen went away while waiting
         if (!mounted) return;
 
         // showDialog gives back true (Delete), false (Cancel) or null (closed another way)
@@ -432,7 +432,7 @@ class _MenuScreenState extends State<MenuScreen> {
         // Remove the project and its items (one transaction, from TC49), and wait for it
         await widget.database.deleteProject(project.id);
 
-        // 'mounted' is false if the screen went away while we were waiting
+        // 'mounted' is false if the screen went away while waiting
         if (!mounted) return;
 
         // Reload the list so the project disappears
@@ -445,7 +445,7 @@ class _MenuScreenState extends State<MenuScreen> {
         final projects = await widget.database.getAllProjects();
         final recent = await widget.database.getRecentProjects();
 
-        // 'mounted' is false if the screen went away while we were waiting
+        // 'mounted' is false if the screen went away while waiting
         if (!mounted) return;
 
         // Sort the full list by name, comparedTo puts text in A to Z order
@@ -649,7 +649,10 @@ class _MenuScreenState extends State<MenuScreen> {
             itemTags[item.id] = await widget.database.getTagsForItem(item.id);
         }
 
-        // 'mounted' is false if the screen went away while we were waiting
+        // The links between this project's items
+        final links = await widget.database.getLinksForProject(project.id);
+
+        // 'mounted' is false if the screen went away while waiting
         if (!mounted) return;
 
         // 'await' on Navigator.push waits until the Item list is closed again
@@ -660,6 +663,7 @@ class _MenuScreenState extends State<MenuScreen> {
                 builder: (context) => ItemListScreen(
                     items: items,
                     itemTags: itemTags,
+                    links: links,
                     database: widget.database,
                     projectId: project.id,
                 ),

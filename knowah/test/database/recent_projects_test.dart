@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 // Drift's in memory database, for tests
 import 'package:drift/native.dart';
 
-// The database and the Project we save into it
+// The database and the Project saved into it
 // Recent project jobs don't exist so tests will fail
 import 'package:knowah/database/app_db.dart';
 import 'package:knowah/models/project.dart';

@@ -53,7 +53,7 @@ void main() {
         // The details panel should exist
         expect(find.byKey(const Key('details-panel')), findsOneWidget);
 
-        // it should contain the title of the item we tapped
+        // it should contain the title of the item tapped
         expect(
             find.descendant(
                 of: find.byKey(const Key('details-panel')),
@@ -105,7 +105,7 @@ void main() {
         // The details screen should now be showing
         expect(find.byKey(const Key('details-screen')), findsOneWidget);
 
-        // it should contain the title of the item we tapped
+        // it should contain the title of the item tapped
         expect(
             find.descendant(
                 of: find.byKey(const Key('details-screen')),
@@ -136,7 +136,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // 'Active' should now appear inside the details panel
-        // The list row has its own 'Active', so we only look inside the panel
+        // The list row has its own 'Active', so only look inside the panel
         expect(
             find.descendant(
                 of: find.byKey(const Key('details-panel')),

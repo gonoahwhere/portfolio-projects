@@ -32,7 +32,7 @@ void main() {
             expect(find.text(label), findsOneWidget);
         }
 
-        // The content we passed in should still be shown
+        // The content passed in should still be shown
         expect(find.text('content'), findsOneWidget);
     });
 
@@ -60,7 +60,7 @@ void main() {
             expect(find.text(label), findsOneWidget);
         }
 
-        // The content we passed in should still be shown
+        // The content passed in should still be shown
         expect(find.text('content'), findsOneWidget);
     });
 }

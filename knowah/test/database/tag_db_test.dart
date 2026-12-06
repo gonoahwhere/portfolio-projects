@@ -34,7 +34,7 @@ void main() {
         final loaded = await database.getTagsForProject('project-1');
 
         // Exactly one tag should come back, with everything saved
-        // as it is a new Tag, we compare the details and not the object itself
+        // as it is a new Tag, compare the details and not the object itself
         expect(loaded.length, 1);
         expect(loaded.first.id, tag.id);
         expect(loaded.first.name, 'movement');

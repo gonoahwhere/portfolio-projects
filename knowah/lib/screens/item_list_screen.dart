@@ -73,6 +73,10 @@ class _ItemListScreenState extends State<ItemListScreen> {
     // The screen's own copy of each item's tags
     Map<String, List<Tag>> _itemTags = {};
 
+    // The screen's own copy of the links, so deleting an item can 
+    // remove its links from the screen
+    List<Link> _links = [];
+
     // What the user has typed in the search box, empty until something is typed
     String _query = '';
     
@@ -80,13 +84,15 @@ class _ItemListScreenState extends State<ItemListScreen> {
     @override
     void initState() {
         super.initState();
-        // List.of makes a copy, so the list we were passed is never changed
+        // List.of makes a copy, so the list that is passed is never changed
         _items = List.of(widget.items);
-        // Copy the tags passed in, so the list we were passed is never changed
+        // Copy the tags passed in, so the list that is passed is never changed
         _itemTags = {
             for (final entry in widget.itemTags.entries) 
                 entry.key: List.of(entry.value)
         };
+        // Copy the links passed in, so the list that is passed is never changed
+        _links = List.of(widget.links);
     }
 
     // Opens the editor empty, then saves the new item and its tags that comes back
@@ -114,7 +120,7 @@ class _ItemListScreenState extends State<ItemListScreen> {
         await database.saveItem(created.item);
         await database.setTagsForItem(created.item.id, created.tags.map((t) => t.id).toList());
 
-        // 'mounted' is false if the screen went away while we were waiting
+        // 'mounted' is false if the screen went away while waiting
         if (!mounted) return;
 
         // setState adds the item and its tags to the screen's copies and redraws the screen
@@ -209,12 +215,13 @@ class _ItemListScreenState extends State<ItemListScreen> {
         // Remove the item from the database, and wait until it has finished
         await database.deleteItem(item.id);
 
-        // 'mounted' is false if the screen went away while we were waiting
+        // 'mounted' is false if the screen went away while waiting
         if (!mounted) return;
 
-        // setState removes the item from the list, clears the selection and redraws
+        // setState removes the item and its links, clears the selection and redraws
         setState(() {
             _items.removeWhere((i) => i.id == item.id);
+            _links.removeWhere((l) => l.from.id == item.id || l.to.id == item.id);
             _selected = null;
         });
     }
@@ -245,7 +252,7 @@ class _ItemListScreenState extends State<ItemListScreen> {
         await database.saveItem(edited.item);
         await database.setTagsForItem(edited.item.id, edited.tags.map((t) => t.id).toList());
 
-        // 'mounted' is false if the screen went away while we were waiting
+        // 'mounted' is false if the screen went away while waiting
         if (!mounted) return;
 
         // Swap the edited item and its tags in, and select it
@@ -404,7 +411,7 @@ class _ItemListScreenState extends State<ItemListScreen> {
                             MaterialPageRoute(
                                 builder: (context) => ItemDetailsScreen(
                                     item: item, 
-                                    links: widget.links, 
+                                    links: _links, 
                                     // The tags on this item, an empty list if it has none
                                     tags: _itemTags[item.id] ?? const [],
                                 ),
@@ -463,7 +470,7 @@ class _ItemListScreenState extends State<ItemListScreen> {
             // The Delete button only appears when an item is selected and the screen can save
             child: ItemDetailBoxes(
                 item: _selected,
-                links: widget.links,
+                links: _links,
                 tags: _selected == null 
                     ? const [] 
                     : (_itemTags[_selected!.id] ?? const []),

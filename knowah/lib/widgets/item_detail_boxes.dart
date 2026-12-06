@@ -107,7 +107,7 @@ class ItemDetailBoxes extends StatelessWidget {
                     ],
 
                     // One box for every link that starts from this item
-                    for (final link in links.where((l) => l.from == current)) ...[
+                    for (final link in links.where((l) => l.from.id == current.id)) ...[
                         const SizedBox(height: 14),
                         Panel3D(
                             // For example: introduced in → Level 2
@@ -115,7 +115,7 @@ class ItemDetailBoxes extends StatelessWidget {
                         ),
                     ],
 
-                    // The Edit and Delete button, only if there is something we can edit or delete
+                    // The Edit and Delete button, only if there is something that can edited or deleted
                     if (onDelete != null) ...[
                         // Takes all the leftover space, pushing the buttons to the bottom
                         const Spacer(),

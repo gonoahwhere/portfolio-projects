@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 // Drift's in-memory database, for tests
 import 'package:drift/native.dart';
 
-// The database, the Item we edit, and the screen we are testing
+// The database, the Item to edit, and the screen that is tested
 import 'package:knowah/database/app_db.dart';
 import 'package:knowah/models/item.dart';
 import 'package:knowah/screens/item_list_screen.dart';

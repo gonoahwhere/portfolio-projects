@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 // flutter_test gives us test(), expect() and the checks used below
 import 'package:flutter_test/flutter_test.dart';
 
-// The Item and Tag we show, the colours the tag can be, and the screen we are testing
+// The Item and Tag shown, the colours the tag can be, and the screen that is tested
 import 'package:knowah/screens/item_list_screen.dart';
 import 'package:knowah/models/item.dart';
 import 'package:knowah/themes/tag_colour.dart';

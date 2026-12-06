@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 // Drift's in-memory database, for tests
 import 'package:drift/native.dart';
 
-// The database, the Item and Tag we save into it, the colours a Tag can have, and the screen we are testing
+// The database, the Item and Tag saved into it, the colours a Tag can have, and the that is tested
 import 'package:knowah/database/app_db.dart';
 import 'package:knowah/models/item.dart';
 import 'package:knowah/models/tag.dart';

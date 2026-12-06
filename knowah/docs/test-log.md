@@ -57,6 +57,7 @@
 - Run 26: end of the project rename and delete group (TC49 to TC53), all tests pass (A116-regression), full output in docs/test-results-run26.txt
 - Run 27: end of the tags group (TC54 to TC62), all test pass (A135-regression), full output in docs/test-results-run27.txt
 - Run 28: afer the ID helper refactor, all tests pass (A136-refactor), full output in docs/test-results/run28.txt
+- Run 29: end of the links group (TC63 to TC65), all tests pass (A143-regression), full output in docs/test-results/run29.txt
 - Repeat after each new screen or feature
 
 ## Refactors: Third step of Red, Green, Refactor
@@ -539,3 +540,27 @@
 - Expected: on a narrow window, tapping an item opens its details screen, which shows the item's tags as chips
 - Failed first (Red): A133-narrow-tag-red
 - Passes now (Green): A134-narrow-tag-green
+
+## TC63: Links save to the database, and the link rules and delete rules apply
+- Type: Unit
+- Category: System Status
+- Test file: test/database/link_db_test.dart
+- Expected: a saved link loads back with its type and both items, the same link between two items is rejected, the same two items can have a different type of link, deleting an item removes the links it is part of while other links stay, deleting a project removes its links
+- Failed first (Red): A137-link-db-red
+- Passes now (Green): A138-link-db-green
+
+## TC64: Opening a project shows its saved links
+- Type: Acceptance
+- Category: System Status
+- Test file: test/screens/menu_open_links_test.dart
+- Expected: opening a project loads its saved links from the database, and the details panel of a linked item shows them, for example 'introduced in → Level 2'
+- Failed first (Red): A139-link-load-red
+- Passes now (Green): A140-link-load-green
+
+## TC65: Link rules work on copies of items, and deleting an item removes its link from the screen
+- Type: Unit and Acceptance
+- Category: Input
+- Test files: test/models/link_test.dart, test/screens/item_list_links_test.dart
+- Expected: linking an item to a separate copy of itself is rejected, after deleting an item the links involving it no longer show on other items details
+- Failed first (Red): A141-link-fixes-red
+- Passes now (Green): A142-link-fixes-green

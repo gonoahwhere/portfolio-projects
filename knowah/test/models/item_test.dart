@@ -108,7 +108,7 @@ void main() {
     group('Item editing rules', () {
         // TC42: an edited copy has the new values, but keeps the same identity
         test('TC42a: copyWith changing the title and status, but keeps the identity', () {
-            // An item make on a known day, so we can check the dates
+            // An item make on a known day, so check the dates
             final original = Item(
                 title: 'Double Jump',
                 status: ItemStatus.draft,
@@ -119,7 +119,7 @@ void main() {
             // Make an edited copy with a new title and status
             final edited = original.copyWith(title: 'Double Jump v2', status: ItemStatus.active);
 
-            // The things we changed
+            // The things that changed
             expect(edited.title, 'Double Jump v2');
             expect(edited.status, ItemStatus.active);
 

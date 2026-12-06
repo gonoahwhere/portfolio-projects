@@ -7,11 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 // Drift's in memory database, for tests
 import 'package:drift/native.dart';
 
-// The database, the Project we save into it, and the Item and screen we are testing
+// The database, the Project saved into it and screen that is tested
 import 'package:knowah/database/app_db.dart';
 import 'package:knowah/screens/menu_screen.dart';
 import 'package:knowah/models/project.dart';
-import 'package:knowah/models/item.dart';
 
 void main() {
     // TC50: each recent project has a menu button that shows Rename and Delete

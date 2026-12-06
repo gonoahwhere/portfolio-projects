@@ -1140,6 +1140,266 @@ class ItemTagRowsCompanion extends UpdateCompanion<ItemTagRow> {
   }
 }
 
+class $LinkRowsTable extends LinkRows with TableInfo<$LinkRowsTable, LinkRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LinkRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _fromIdMeta = const VerificationMeta('fromId');
+  @override
+  late final GeneratedColumn<String> fromId = GeneratedColumn<String>(
+    'from_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _toIdMeta = const VerificationMeta('toId');
+  @override
+  late final GeneratedColumn<String> toId = GeneratedColumn<String>(
+    'to_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _linkTypeMeta = const VerificationMeta(
+    'linkType',
+  );
+  @override
+  late final GeneratedColumn<String> linkType = GeneratedColumn<String>(
+    'link_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [fromId, toId, linkType];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'link_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LinkRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('from_id')) {
+      context.handle(
+        _fromIdMeta,
+        fromId.isAcceptableOrUnknown(data['from_id']!, _fromIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fromIdMeta);
+    }
+    if (data.containsKey('to_id')) {
+      context.handle(
+        _toIdMeta,
+        toId.isAcceptableOrUnknown(data['to_id']!, _toIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_toIdMeta);
+    }
+    if (data.containsKey('link_type')) {
+      context.handle(
+        _linkTypeMeta,
+        linkType.isAcceptableOrUnknown(data['link_type']!, _linkTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_linkTypeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {fromId, toId, linkType};
+  @override
+  LinkRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LinkRow(
+      fromId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}from_id'],
+      )!,
+      toId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}to_id'],
+      )!,
+      linkType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}link_type'],
+      )!,
+    );
+  }
+
+  @override
+  $LinkRowsTable createAlias(String alias) {
+    return $LinkRowsTable(attachedDatabase, alias);
+  }
+}
+
+class LinkRow extends DataClass implements Insertable<LinkRow> {
+  final String fromId;
+  final String toId;
+  final String linkType;
+  const LinkRow({
+    required this.fromId,
+    required this.toId,
+    required this.linkType,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['from_id'] = Variable<String>(fromId);
+    map['to_id'] = Variable<String>(toId);
+    map['link_type'] = Variable<String>(linkType);
+    return map;
+  }
+
+  LinkRowsCompanion toCompanion(bool nullToAbsent) {
+    return LinkRowsCompanion(
+      fromId: Value(fromId),
+      toId: Value(toId),
+      linkType: Value(linkType),
+    );
+  }
+
+  factory LinkRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LinkRow(
+      fromId: serializer.fromJson<String>(json['fromId']),
+      toId: serializer.fromJson<String>(json['toId']),
+      linkType: serializer.fromJson<String>(json['linkType']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'fromId': serializer.toJson<String>(fromId),
+      'toId': serializer.toJson<String>(toId),
+      'linkType': serializer.toJson<String>(linkType),
+    };
+  }
+
+  LinkRow copyWith({String? fromId, String? toId, String? linkType}) => LinkRow(
+    fromId: fromId ?? this.fromId,
+    toId: toId ?? this.toId,
+    linkType: linkType ?? this.linkType,
+  );
+  LinkRow copyWithCompanion(LinkRowsCompanion data) {
+    return LinkRow(
+      fromId: data.fromId.present ? data.fromId.value : this.fromId,
+      toId: data.toId.present ? data.toId.value : this.toId,
+      linkType: data.linkType.present ? data.linkType.value : this.linkType,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LinkRow(')
+          ..write('fromId: $fromId, ')
+          ..write('toId: $toId, ')
+          ..write('linkType: $linkType')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(fromId, toId, linkType);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LinkRow &&
+          other.fromId == this.fromId &&
+          other.toId == this.toId &&
+          other.linkType == this.linkType);
+}
+
+class LinkRowsCompanion extends UpdateCompanion<LinkRow> {
+  final Value<String> fromId;
+  final Value<String> toId;
+  final Value<String> linkType;
+  final Value<int> rowid;
+  const LinkRowsCompanion({
+    this.fromId = const Value.absent(),
+    this.toId = const Value.absent(),
+    this.linkType = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LinkRowsCompanion.insert({
+    required String fromId,
+    required String toId,
+    required String linkType,
+    this.rowid = const Value.absent(),
+  }) : fromId = Value(fromId),
+       toId = Value(toId),
+       linkType = Value(linkType);
+  static Insertable<LinkRow> custom({
+    Expression<String>? fromId,
+    Expression<String>? toId,
+    Expression<String>? linkType,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (fromId != null) 'from_id': fromId,
+      if (toId != null) 'to_id': toId,
+      if (linkType != null) 'link_type': linkType,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LinkRowsCompanion copyWith({
+    Value<String>? fromId,
+    Value<String>? toId,
+    Value<String>? linkType,
+    Value<int>? rowid,
+  }) {
+    return LinkRowsCompanion(
+      fromId: fromId ?? this.fromId,
+      toId: toId ?? this.toId,
+      linkType: linkType ?? this.linkType,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (fromId.present) {
+      map['from_id'] = Variable<String>(fromId.value);
+    }
+    if (toId.present) {
+      map['to_id'] = Variable<String>(toId.value);
+    }
+    if (linkType.present) {
+      map['link_type'] = Variable<String>(linkType.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LinkRowsCompanion(')
+          ..write('fromId: $fromId, ')
+          ..write('toId: $toId, ')
+          ..write('linkType: $linkType, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDB extends GeneratedDatabase {
   _$AppDB(QueryExecutor e) : super(e);
   $AppDBManager get managers => $AppDBManager(this);
@@ -1147,6 +1407,7 @@ abstract class _$AppDB extends GeneratedDatabase {
   late final $ItemRowsTable itemRows = $ItemRowsTable(this);
   late final $TagRowsTable tagRows = $TagRowsTable(this);
   late final $ItemTagRowsTable itemTagRows = $ItemTagRowsTable(this);
+  late final $LinkRowsTable linkRows = $LinkRowsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1156,6 +1417,7 @@ abstract class _$AppDB extends GeneratedDatabase {
     itemRows,
     tagRows,
     itemTagRows,
+    linkRows,
   ];
 }
 
@@ -1850,6 +2112,168 @@ typedef $$ItemTagRowsTableProcessedTableManager =
       ItemTagRow,
       PrefetchHooks Function()
     >;
+typedef $$LinkRowsTableCreateCompanionBuilder = LinkRowsCompanion Function({
+  required String fromId,
+  required String toId,
+  required String linkType,
+  Value<int> rowid,
+});
+typedef $$LinkRowsTableUpdateCompanionBuilder = LinkRowsCompanion Function({
+  Value<String> fromId,
+  Value<String> toId,
+  Value<String> linkType,
+  Value<int> rowid,
+});
+
+class $$LinkRowsTableFilterComposer extends Composer<_$AppDB, $LinkRowsTable> {
+  $$LinkRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get fromId => $composableBuilder(
+    column: $table.fromId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get toId => $composableBuilder(
+    column: $table.toId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get linkType => $composableBuilder(
+    column: $table.linkType,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LinkRowsTableOrderingComposer
+    extends Composer<_$AppDB, $LinkRowsTable> {
+  $$LinkRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get fromId => $composableBuilder(
+    column: $table.fromId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get toId => $composableBuilder(
+    column: $table.toId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get linkType => $composableBuilder(
+    column: $table.linkType,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LinkRowsTableAnnotationComposer
+    extends Composer<_$AppDB, $LinkRowsTable> {
+  $$LinkRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get fromId =>
+      $composableBuilder(column: $table.fromId, builder: (column) => column);
+
+  GeneratedColumn<String> get toId =>
+      $composableBuilder(column: $table.toId, builder: (column) => column);
+
+  GeneratedColumn<String> get linkType =>
+      $composableBuilder(column: $table.linkType, builder: (column) => column);
+}
+
+class $$LinkRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDB,
+          $LinkRowsTable,
+          LinkRow,
+          $$LinkRowsTableFilterComposer,
+          $$LinkRowsTableOrderingComposer,
+          $$LinkRowsTableAnnotationComposer,
+          $$LinkRowsTableCreateCompanionBuilder,
+          $$LinkRowsTableUpdateCompanionBuilder,
+          (LinkRow, BaseReferences<_$AppDB, $LinkRowsTable, LinkRow>),
+          LinkRow,
+          PrefetchHooks Function()
+        > {
+  $$LinkRowsTableTableManager(_$AppDB db, $LinkRowsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LinkRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LinkRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LinkRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> fromId = const Value.absent(),
+                Value<String> toId = const Value.absent(),
+                Value<String> linkType = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LinkRowsCompanion(
+                fromId: fromId,
+                toId: toId,
+                linkType: linkType,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String fromId,
+                required String toId,
+                required String linkType,
+                Value<int> rowid = const Value.absent(),
+              }) => LinkRowsCompanion.insert(
+                fromId: fromId,
+                toId: toId,
+                linkType: linkType,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LinkRowsTable, LinkRow>(table),
+                  BaseReferences<_$AppDB, $LinkRowsTable, LinkRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LinkRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDB,
+      $LinkRowsTable,
+      LinkRow,
+      $$LinkRowsTableFilterComposer,
+      $$LinkRowsTableOrderingComposer,
+      $$LinkRowsTableAnnotationComposer,
+      $$LinkRowsTableCreateCompanionBuilder,
+      $$LinkRowsTableUpdateCompanionBuilder,
+      (LinkRow, BaseReferences<_$AppDB, $LinkRowsTable, LinkRow>),
+      LinkRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDBManager {
   final _$AppDB _db;
@@ -1862,4 +2286,6 @@ class $AppDBManager {
       $$TagRowsTableTableManager(_db, _db.tagRows);
   $$ItemTagRowsTableTableManager get itemTagRows =>
       $$ItemTagRowsTableTableManager(_db, _db.itemTagRows);
+  $$LinkRowsTableTableManager get linkRows =>
+      $$LinkRowsTableTableManager(_db, _db.linkRows);
 }

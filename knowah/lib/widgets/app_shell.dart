@@ -45,7 +45,7 @@ class AppShell extends StatelessWidget {
 
     @override
     Widget build(BuildContext context) {
-        // LayoutBuilder tells us how much width we have to work with
+        // LayoutBuilder states how much width there is to work with
         return LayoutBuilder(
             builder: (context, constraints) {
                 // Wider than 700 pixels counts as a PC layout

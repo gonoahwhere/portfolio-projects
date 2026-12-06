@@ -17,8 +17,8 @@ class Link {
     // The constructor runs when Link(type: ..., from: ..., to: ...) is written
     Link({required this.type, required this.from, required this.to}) {
         // Reject linking an item to itself
-        // identical() checks it is the very same item, not just one with the same title
-        if (identical(from, to)) {
+        // Compare the Ids, as two separate copies of the same item are still the same item
+        if (from.id == to.id) {
             throw ArgumentError('An item cannot link to itself');
         }
     }
