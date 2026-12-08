@@ -435,7 +435,7 @@
 - Test file: test/database/project_db_test.dart
 - Expected: after deleting a project, its items are removed from the database, and other projects items are untouched
 - Failed first (Red): A105-project-delete-red
-- Passes now (Green): A107-project-delete-green
+- Passes now (Green): A106-project-delete-green
 
 ## TC50: A recent project has a menu with Rename and Delete
 - Type: Acceptance
@@ -564,3 +564,60 @@
 - Expected: linking an item to a separate copy of itself is rejected, after deleting an item the links involving it no longer show on other items details
 - Failed first (Red): A141-link-fixes-red
 - Passes now (Green): A142-link-fixes-green
+
+## TC66: Export builds a versioned text of a project
+- Type: Unit
+- Category: System Status
+- Test file: test/services/project_exporter_test.dart
+- Expected: exporting a project gives JSON text with a format name, a version number and the project name, every item with its title, description and status, and the tags, tag pairs and links, using IDs to point at items and tags
+- Failed first (Red): A144-export-red
+- Passes now (Green): A145-export-green
+
+## TC67: Import reads exported text back, as a new copy with new IDs
+- Type: Unit
+- Category: System Status
+- Test file: test/services/project_importer_test.dart
+- Expected: importing exported text gives back the project name, its items, tags, tag pairs and links, every ID is replaced and the items and tags belong to the new project, so an import can never overwrite an existing project, the same text imported twice makes two separate copies
+- Failed first (Red): A146-import-red
+- Passes now (Green): A147-import-green
+
+## TC68: Import rejects bad input with a clear message
+- Type: Unit
+- Category: Input
+- Test file: test/services/project_importer_validation_test.dart
+- Expected: import rejects, with a clear message, text that is not JSON, JSON that is not a KNOWAH project, an unsupported version, a missing required part, text over the size limit, a project name, item title or tag name that breaks the rules, and a link or tag pair that points at something not in the file
+- Failed first (Red): A148-import-check-red
+- Passes now (Green): A149-import-check-green
+- Added later (TC68h): A152-dupe-tag-red, A153-dupe-tag-green
+
+## TC69: An import is saved to the database as a new copy, all or nothing
+- Type: Unit
+- Category: System Status
+- Test file: test/database/import_db_test.dart
+- Expected: importing saves the project, its items, tags, tag pairs and links under the new IDs, an existing project, even with the same name, is untouched and the import is a separate copy, if something fails halfway, nothing is saved
+- Failed first (Red): A150-import-db-red
+- Passes now (Green): A151-import-db-green
+
+## TC70: A project can be exported from the Menu as text
+- Type: Unit and Acceptance
+- Category: System Status
+- Test files: test/database/project_bundle_db_test.dart, test/screens/menu_export_test.dart
+- Expected: a whole project loads into one bundle, and a project that doesn't exist gives nothing, choosing Export in a project's menu shows its export text in a pop up, and Copy puts that text on the clipboard
+- Failed first (Red): A154-export-screen-red
+- Passes now (Green): A155-export-screen-green
+
+## TC71: A project can be imported from the Menu by pasting text
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/menu_import_test.dart
+- Expected: Import Project opens a pop up with a box to paste into, and Cancel closes it with nothing imported, pasting exported text and pressing Import adds a separate copy of the project and its items, shown in the recent list, and the original is untouched
+- Failed first (Red): A156-import-screen-red
+- Passes now (Green): A157-import-screen-green
+
+## TC72: An import that cannot be read shows the reason and saves nothing
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/menu_import_test.dart
+- Expected: pasting text that is not valid JSON shows 'The text is not valid JSON' under the box, pasting text taht breaks a rule shows that rule's own message, pop up stays open for either of these and nothing is imported
+- Failed first (Red): A158-import-error-red
+- Passes now (Green): 

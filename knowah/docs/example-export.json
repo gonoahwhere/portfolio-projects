@@ -1,0 +1,42 @@
+{
+    "format": "knowah-project",
+    "version": 1,
+    "project": {
+        "id": "project-1",
+        "name": "Platformer"
+    },
+    "items": [
+        {
+            "id": "item-1",
+            "title": "Double Jump",
+            "description": "Press Space twice",
+            "status": "active"
+        },
+        {
+            "id": "item-2",
+            "title": "Level 2",
+            "description": "",
+            "status": "draft"
+        }
+    ],
+    "tags": [
+        {
+            "id": "tag-1",
+            "name": "movement",
+            "colour": "pink"
+        }
+    ],
+    "itemTags": [
+        {
+            "itemId": "item-1",
+            "tagId": "tag-1"
+        }
+    ],
+    "links": [
+        {
+            "from": "item-1",
+            "to": "item-2",
+            "type": "introducedIn"
+        }
+    ]
+}

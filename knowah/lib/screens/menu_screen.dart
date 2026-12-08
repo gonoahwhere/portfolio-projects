@@ -8,6 +8,12 @@ import 'package:knowah/widgets/button_3d.dart';
 import 'package:knowah/widgets/panel_3d.dart';
 import 'package:knowah/widgets/text_3d.dart';
 
+// Clipboard lives here
+import 'package:flutter/services.dart';
+
+// Turns a project into text
+import 'package:knowah/services/project_exporter.dart';
+
 // The screen to move to
 import 'package:knowah/screens/item_list_screen.dart';
 
@@ -19,6 +25,12 @@ import 'package:knowah/models/project.dart';
 
 // The Tag, so the Menu can hold each item's tags
 import 'package:knowah/models/tag.dart';
+
+// Turns pasted text back into a project, as a new copy
+import 'package:knowah/services/project_importer.dart';
+
+// The bundle of everything about a project, which the pop up passes back
+import 'package:knowah/models/project_bundle.dart';
 
 // The Menu is the first screen the user sees
 // StatefulWidget because it changes while the app runs (the list of projects load in)
@@ -439,6 +451,244 @@ class _MenuScreenState extends State<MenuScreen> {
         await _loadProjects();
     }
 
+    // Shows a project as text in a pop up, with a button to copy it
+    Future<void> _exportProject(Project project) async {
+        // Gather everything about the project, and wait for the answer
+        final bundle = await widget.database.getProjectBundle(project.id);
+
+        // 'mounted' is false if the screen went away while waiting
+        if (bundle == null || !mounted) return;
+
+        // Turn it into text
+        final text = ProjectExporter.export(bundle);
+
+        // showDialog opens the pop up, and 'await' waits until it is closed
+        await showDialog<void>(
+            context: context,
+            builder: (context) => AlertDialog(
+                // Make the AlertDialog itself invisible so only our own 3D panel shows
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                surfaceTintColor: Colors.transparent,
+                // No built in padding, our panel does its own
+                contentPadding: EdgeInsets.zero,
+                content: SizedBox(
+                    // A fixed width, the same as the other pop ups
+                    width: 380,
+                    child: Padding(
+                        // Room on the right and bottom for the 3D edge
+                        padding: const EdgeInsets.only(right: 5, bottom: 5),
+                        child: Column(
+                            // Only as tall as its contents
+                            mainAxisSize: MainAxisSize.min,
+                            // Stretches
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                                // The heading, centred
+                                const Center(
+                                    child: Text3D(
+                                        'EXPORT PROJECT',
+                                        colour: AppColours.textDim,
+                                        fontSize: 14,
+                                    ),
+                                ),
+                                const SizedBox(height: 16),
+
+                                // The text, in an area that scrolls as it can be long
+                                // SelectableText lets the user select and copy parts of it by hand
+                                ConstrainedBox(
+                                    constraints: const BoxConstraints(maxHeight: 300),
+                                    child: SingleChildScrollView(
+                                        child: SelectableText(
+                                            text,
+                                            style: const TextStyle(color: AppColours.text, fontSize: 12),
+                                        ),
+                                    ),
+                                ),
+                                const SizedBox(height: 24),
+
+                                // The two buttons, side by side
+                                Row(
+                                    children: [
+                                        // Expanded gives each button an equal share of the width
+                                        Expanded(
+                                            // Copy puts the whole text on the clipboard
+                                            child: Button3D(
+                                                label: 'Copy',
+                                                cyan: true,
+                                                onPressed: () => Clipboard.setData(ClipboardData(text: text)),
+                                            ),
+                                        ),
+
+                                        // A gap wider than the 3D edge, so the buttons don't touch
+                                        const SizedBox(width: 20),
+                                        Expanded(
+                                            // Close just closes the pop up
+                                            child: Button3D(
+                                                label: 'Close',
+                                                onPressed: () => Navigator.pop(context),
+                                            ),
+                                        ),
+                                    ],
+                                ),
+                            ],
+                        ),
+                    ),
+                ),
+            ),
+        );
+    }
+
+    // Asks for pasted text in a pop up, checks it, then saves it as a new copy of the project
+    Future<void> _importProject() async {
+        // Holds whatever is pasted or typed, empty until something is entered
+        String enteredText = '';
+
+        // The message shown under the text box, null if no message shows
+        // Lives out here so it is remembered when the pop up redraws
+        String? errorText;
+
+        // showDialog opens the pop up, and 'await' waits until it is closed
+        // The answer is the project, null if Cancel was pressed
+        final ProjectBundle? bundle = await showDialog<ProjectBundle>(
+            context: context,
+            // StatefulBuilder gives the pop up its own setState, so it can redraw itself
+            builder: (context) => StatefulBuilder(
+                builder: (context, setDialogState) => AlertDialog(
+                    // Make the AlertDialog itself invisible so only our own 3D panel shows
+                    backgroundColor: Colors.transparent,
+                    elevation: 0,
+                    surfaceTintColor: Colors.transparent,
+                    // No built in padding, our panel does its own
+                    contentPadding: EdgeInsets.zero,
+                    content: SizedBox(
+                        // A fixed width, the same as the other pop ups
+                        width: 380,
+                        child: Padding(
+                            // Room on the right and bottom for the 3D edge
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                                // Only as tall as its contents
+                                mainAxisSize: MainAxisSize.min,
+                                // Stretches the text box and buttons to the full width
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                    // The heading, centred
+                                    const Center(
+                                        child: Text3D(
+                                            'IMPORT PROJECT',
+                                            colour: AppColours.textDim,
+                                            fontSize: 14,
+                                        ),
+                                    ),
+                                    const SizedBox(height: 16),
+
+                                    // The box to paste into, at least 4 lines tall, grows up to 8 lines
+                                    TextField(
+                                        // The name tag the TC71 and TC72 tests use to find this box
+                                        key: const Key('project-import-text'),
+                                        autofocus: true,
+                                        minLines: 4,
+                                        maxLines: 8,
+                                        style: const TextStyle(
+                                            color: AppColours.text,
+                                            fontSize: 12
+                                        ),
+                                        decoration: InputDecoration(
+                                            hintText: 'Paste an exported project here',
+                                            hintStyle: const TextStyle(color: AppColours.textFaint),
+                                            // errorText shows the reason under the box, nothing if it is null
+                                            errorText: errorText,
+                                            // The box border, slightly rounded, like the buttons
+                                            enabledBorder: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(4),
+                                                borderSide: BorderSide(
+                                                    color: AppColours.textDim.withValues(alpha: 0.5),
+                                                ),
+                                            ),
+
+                                            // Cyan while the cursor is inside the box
+                                            focusedBorder: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(4),
+                                                borderSide: const BorderSide(color: AppColours.cyan),
+                                            ),
+
+                                            // Red when there is error message
+                                            errorBorder: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(4),
+                                                borderSide: const BorderSide(color: AppColours.red),
+                                            ),
+
+                                            focusedErrorBorder: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(4),
+                                                borderSide: const BorderSide(color: AppColours.red),
+                                            ),
+                                        ),
+
+                                        // Every change keeps the latest text, and clears the old message
+                                        onChanged: (value) {
+                                            enteredText = value;
+                                            if (errorText != null) setDialogState(() => errorText = null);
+                                        },
+                                    ),
+                                    const SizedBox(height: 24),
+
+                                    // The two buttons, side by side
+                                    Row(
+                                        children: [
+                                            // Expanded gives each button an equal share of the width
+                                            Expanded(
+                                                // Import checks the text, then closes the pop up and passes the project back
+                                                child: Button3D(
+                                                    label: 'Import',
+                                                    cyan: true,
+                                                    onPressed: () {
+                                                        // try: attempt to read the text, which runs every check
+                                                        try {
+                                                            final checked = ProjectImporter.importText(enteredText);
+                                                            // No error, close the pop up and pass the project back
+                                                            Navigator.pop(context, checked);
+                                                        } on ImportException catch (error) {
+                                                            // catch: the text can't be imported, show the reason and keep the pop up open
+                                                            setDialogState(() => errorText = error.message);
+                                                        }
+                                                    },
+                                                ),
+                                            ),
+
+                                            // A gap wider than the 3D edge, so the buttons don't touched
+                                            const SizedBox(width: 20),
+                                            Expanded(
+                                                // Cancel closes the pop up and passes back nothing
+                                                child: Button3D(
+                                                    label: 'Cancel',
+                                                    onPressed: () => Navigator.pop(context),
+                                                ),
+                                            ),
+                                        ],
+                                    ),
+                                ],
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        );
+
+        // null means Cancel was pressed, so there is nothing to import
+        if (bundle == null) return;
+
+        // Save the whole project in one go, and mark it as just opened so it shows in the recent list
+        await widget.database.importProject(bundle);
+        await widget.database.markProjectOpened(bundle.project.id);
+
+        // 'mounted' is false if the screen went away while waiting
+        if (!mounted) return;
+
+        // Reload the list so the new project appears
+        await _loadProjects();
+    }
+
     // Shows a search first pop up of projects, and opens the one the user chooses
     Future<void> _pickProject() async {
         // Every project (for the A to Z list and search), and the 3 most recently opened
@@ -749,7 +999,6 @@ class _MenuScreenState extends State<MenuScreen> {
 
                                                 // Button 1 - New Project, onPressed does nothing yet (empty function)
                                                 Button3D(
-                                                    cyan: true,
                                                     label: '+ New Project',
                                                     onPressed: _newProject,
                                                 ),
@@ -760,6 +1009,13 @@ class _MenuScreenState extends State<MenuScreen> {
                                                     label: 'Open Project',
                                                     onPressed: _pickProject,
                                                 ),
+                                                const SizedBox(height: 14),
+
+                                                // Button 3 - Import Project
+                                                Button3D(
+                                                    label: 'Import Project',
+                                                    onPressed: _importProject,
+                                                )
                                             ],
                                         ),
                                     ),
@@ -810,6 +1066,7 @@ class _MenuScreenState extends State<MenuScreen> {
                                                                 // Runs when a choice is picked (Rename, Delete)
                                                                 onSelected: (choice) {
                                                                     if (choice == 'rename') _renameProject(project);
+                                                                    if (choice == 'export') _exportProject(project);
                                                                     if (choice == 'delete') _deleteProject(project);
                                                                 },
                                                                 // The list of choices in the menu
@@ -818,6 +1075,13 @@ class _MenuScreenState extends State<MenuScreen> {
                                                                         value: 'rename',
                                                                         child: Text(
                                                                             'Rename',
+                                                                            style: TextStyle(color: AppColours.text)
+                                                                        ),
+                                                                    ),
+                                                                    PopupMenuItem(
+                                                                        value: 'export',
+                                                                        child: Text(
+                                                                            'Export',
                                                                             style: TextStyle(color: AppColours.text)
                                                                         ),
                                                                     ),

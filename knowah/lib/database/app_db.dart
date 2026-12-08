@@ -15,6 +15,9 @@ import 'package:knowah/themes/tag_colour.dart';
 // The link and its types, saved to and loaded from the database
 import 'package:knowah/models/link.dart';
 
+// The bundle of everything a project has, which an import saves
+import 'package:knowah/models/project_bundle.dart';
+
 // This line points at a file that Drift will write
 // Will be underlined in red until the file exists
 part 'app_db.g.dart';
@@ -440,5 +443,66 @@ class AppDB extends _$AppDB {
             links.add(Link(type: LinkType.values.byName(row.linkType), from: from, to: to));
         }
         return links;
+    }
+
+    // IMPORT PROJECT: save a whole project, its items, tags, tag pairs and links in one go
+    Future<void> importProject(ProjectBundle bundle) async {
+        // A transaction makes everything happen. together, or not at all
+        // If any job inside throws an error, every change made so far is undone
+        await transaction(() async {
+            // The project first, then what belongs to it
+            // These are the same jobs everything else uses, so the same rules apple
+            await saveProject(bundle.project);
+
+            for (final tag in bundle.tags) {
+                await saveTag(tag);
+            }
+
+            for (final item in bundle.items) {
+                await saveItem(item);
+            }
+
+            // Put each tag on its item
+            for (final entry in bundle.itemTags.entries) {
+                for (final tagId in entry.value) {
+                    await addTagToItem(entry.key, tagId);
+                }
+            }
+
+            // The links last, because they join items that now exist
+            for (final link in bundle.links) {
+                await saveLink(link);
+            }
+        });
+    }
+
+    // GET PROJECT BUNDLE: everything about one project, gathered in one place, null if it doesn't exist
+    Future<ProjectBundle?> getProjectBundle(String projectId) async {
+        // Nothing to gather if there is no project
+        final project = await getProjectById(projectId);
+        if (project == null) return null;
+
+        // The project's items, tags and links
+        final items = await getItemsForProject(projectId);
+        final tags = await getTagsForProject(projectId);
+        final links = await getLinksForProject(projectId);
+
+        // Which tags are on which items
+        final itemTags = <String, List<String>>{};
+        for (final item in items) {
+            final onItem = await getTagsForItem(item.id);
+            // Only items that have tags get an entry
+            if (onItem.isNotEmpty) {
+                itemTags[item.id] = onItem.map((t) => t.id).toList();
+            }
+        }
+
+        return ProjectBundle(
+            project: project,
+            items: items,
+            tags: tags,
+            itemTags: itemTags,
+            links: links,
+        );
     }
 }
