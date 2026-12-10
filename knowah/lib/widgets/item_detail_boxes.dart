@@ -58,6 +58,9 @@ class ItemDetailBoxes extends StatelessWidget {
     // What happens when Edit is pressed, null means no Edit button is shown
     final VoidCallback? onEdit;
 
+    // What happens when Add Link is pressed, null means no Add Link button is shown
+    final VoidCallback? onAddLink;
+
     const ItemDetailBoxes({
         super.key, 
         required this.item, 
@@ -65,6 +68,7 @@ class ItemDetailBoxes extends StatelessWidget {
         this.tags = const [],
         this.onDelete,
         this.onEdit,
+        this.onAddLink,
     });
     
     @override
@@ -112,6 +116,15 @@ class ItemDetailBoxes extends StatelessWidget {
                         Panel3D(
                             // For example: introduced in → Level 2
                             child: Text3D('${linkLabel(link.type)} → ${link.to.title}'),
+                        ),
+                    ],
+
+                    // The Add Link button
+                    if (onAddLink != null) ...[
+                        const SizedBox(height: 14),
+                        Button3D(
+                            label: 'Add Link',
+                            onPressed: onAddLink!
                         ),
                     ],
 

@@ -58,6 +58,8 @@
 - Run 27: end of the tags group (TC54 to TC62), all test pass (A135-regression), full output in docs/test-results-run27.txt
 - Run 28: afer the ID helper refactor, all tests pass (A136-refactor), full output in docs/test-results/run28.txt
 - Run 29: end of the links group (TC63 to TC65), all tests pass (A143-regression), full output in docs/test-results/run29.txt
+- Run 30: end of the export and import group (TC66 to TC72), all tests pass (A160-regression), full output in docs/test-results/run30.txt
+- Run 31: end of the add link group (TC73 to TC75), all tests pass (167-regression), full output in docs/test-results/run31.txt
 - Repeat after each new screen or feature
 
 ## Refactors: Third step of Red, Green, Refactor
@@ -395,7 +397,7 @@
 - Test file: test/models/item_db_test.dart
 - Expected: a saved item loads back with its description, and saving an edited copy replaces the stored item instead of adding a second one
 - Failed first (Red): A95-description-db-red
-- Passes now (Green): A95-description-db-green
+- Passes now (Green): A96-description-db-green
 
 ## TC45: Editing an item updates the list and the database
 - Type: Acceptance
@@ -620,4 +622,28 @@
 - Test file: test/screens/menu_import_test.dart
 - Expected: pasting text that is not valid JSON shows 'The text is not valid JSON' under the box, pasting text taht breaks a rule shows that rule's own message, pop up stays open for either of these and nothing is imported
 - Failed first (Red): A158-import-error-red
-- Passes now (Green): 
+- Passes now (Green): A159-import-error-green
+
+## TC73: Add Link offers the link types and the other items
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/item_list_add_link_test.dart
+- Expected: pressing Add Link on a selected item opens a pop up naming that item, offering the five link types and the project's other items but never the item itself, and Cancel saves nothing, with no other item, the pop up says 'No other items to link to'
+- Failed first (Red): A161-add-link-red
+- Passes now (Green): A162-add-link-green
+
+## TC74: Adding a link saves it and shows it, and asks for an item if none is chosen
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/item_list_add_link_test.dart
+- Expected: choosing a link type and an item, then pressing Add Link, closes the pop up, saves the link with that type between the two items, and shows it in the details panel, pressing Add Link without choosing an item shows 'Choose an item ot link to', and keeps the pop up open and saves nothing
+- Failed first (Red): A163-link-save-red
+- Passes now (Green): A164-link-save-green
+
+## TC75: A link that already exists shows a message and saves nothing new
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/item_list_add_link_test.dart
+- Expected: choosing the same type and item as an existing link, then pressing Add Link, shows 'That link already exists' in the pop up, keeps it open, and leaves the database with only the original link
+- Failed first (Red): A165-dupe-link-red
+- Passes now (Green): A166-dupe-link-green
