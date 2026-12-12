@@ -28,6 +28,8 @@ class KnowahApp extends StatelessWidget {
     Widget build(BuildContext context) {
         // MaterialApp sets up the app's title, theme and first screen
         return MaterialApp(
+            // Hide the red DEBUG banner in the top right corner
+            debugShowCheckedModeBanner: false,
             title: 'KNOWAH',
             // Theme sets the look of the whole application, so every screen matches
             theme: ThemeData(

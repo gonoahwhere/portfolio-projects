@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 // Knowah colours
 import 'package:knowah/themes/app_colours.dart';
 
+// Screen size checker
+import 'package:knowah/themes/sizes.dart';
+
 // A box with a solid 3D edge, for anything that isn't a button
 // (list rows, cards, info panels, dialogs)
 // Picks the colours the same way Button3D does, so its consistent
@@ -14,7 +17,7 @@ class Panel3D extends StatefulWidget {
     final Widget child;
 
     // Space between the box's border and what's inside it
-    final EdgeInsetsGeometry padding;
+    final EdgeInsetsGeometry? padding;
 
     // true = main cyan panel, false = quieter grey-blue panel
     // Used to show the selected item/row
@@ -30,7 +33,7 @@ class Panel3D extends StatefulWidget {
     const Panel3D({
         super.key,
         required this.child,
-        this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        this.padding,
         this.filled = false,
         this.depth = 5,
         this.onTap,
@@ -50,6 +53,9 @@ class _Panel3DState extends State<Panel3D> {
 
     @override
     Widget build(BuildContext context) {
+        // On a phone the box has less space inside
+        final compact = isCompact(context);
+
         // cyan if it's selected, or if it's tappable and being held right now
         final bool lit = widget.filled || (_tappable && _held);
 
@@ -76,7 +82,11 @@ class _Panel3DState extends State<Panel3D> {
             onTap: widget.onTap,
 
             child: Container(
-                padding: widget.padding,
+                padding: widget.padding ??
+                    EdgeInsets.symmetric(
+                        horizontal: compact ? 12 : 16,
+                        vertical: compact ? 10 : 14,
+                    ),
                 decoration: BoxDecoration(
                     // Solid fill so the 3D edge can't show through
                     // The main panel gets a faint cyan tint on top of the background

@@ -71,6 +71,17 @@ class ItemDetailBoxes extends StatelessWidget {
         this.onAddLink,
     });
     
+    // A small label above a box, indicating what the section is
+    Widget _label(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text3D(
+            text,
+            colour: AppColours.textDim,
+            fontSize: 12,
+            depth: 1,
+        ),
+    );
+
     @override
     Widget build(BuildContext context) {
         // A local copy, so Dart knows it isn't null inside the if below
@@ -91,17 +102,20 @@ class ItemDetailBoxes extends StatelessWidget {
                 const SizedBox(height: 12),
 
                 // Box 1: the title, or a message if nothing is selected
+                _label('NAME'),
                 Panel3D(child: Text3D(current?.title ?? 'Select an item')),
 
                 // The rest only shows once an item is selected
                 if (current != null) ...[
                     // Box 2: the status
                     const SizedBox(height: 14),
+                    _label('STATUS'),
                     Panel3D(child: Text3D(statusLabel(current.status))),
 
                     // The tags on this item, as coloured chips if it has any
                     if (tags.isNotEmpty) ... [
                         const SizedBox(height: 14),
+                        _label('TAGS'),
                         // Wrap puts the chips side by side, and drops to a new line when full
                         Wrap(
                             spacing: 8,
@@ -111,12 +125,16 @@ class ItemDetailBoxes extends StatelessWidget {
                     ],
 
                     // One box for every link that starts from this item
-                    for (final link in links.where((l) => l.from.id == current.id)) ...[
+                    if (links.any((l) => l.from.id == current.id)) ...[
                         const SizedBox(height: 14),
-                        Panel3D(
-                            // For example: introduced in → Level 2
-                            child: Text3D('${linkLabel(link.type)} → ${link.to.title}'),
-                        ),
+                        _label('LINKS'),
+                        for (final link in links.where((l) => l.from.id == current.id)) ...[
+                            Panel3D(
+                                // For example: introduced in → Level 2
+                                child: Text3D('${linkLabel(link.type)} → ${link.to.title}'),
+                            ),
+                            const SizedBox(height: 14),
+                        ],
                     ],
 
                     // The Add Link button

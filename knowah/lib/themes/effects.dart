@@ -28,6 +28,10 @@ Color shadowFor(Color textColour) {
     if (textColour == AppColours.cyan) return AppColours.cyanShadow;
     // Grey-blue text gets the dark gey-blue edge
     if (textColour == AppColours.textDim) return AppColours.textDimShadow;
+    // Red text gets the dark red edge
+    if (textColour == AppColours.red) return AppColours.redShadow;
+    // Faint text gets the dark faint edge
+    if (textColour == AppColours.textFaint) return AppColours.textFaintShadow;
 
     // Text in a tag colour gets that tag colour's own shadow
     for (final tagColour in TagColour.values) {

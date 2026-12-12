@@ -261,170 +261,175 @@ class _ItemListScreenState extends State<ItemListScreen> {
                         contentPadding: EdgeInsets.zero,
                         content: SizedBox(
                             // A fixed width, the same as the other pop ups
-                            width: 380,
+                            width: 460,
                             child: Padding(
                                 // Room on the right and bottom for the 3D edge
                                 padding: const EdgeInsets.only(right: 5, bottom: 5),
-                                child: Column(
-                                    // Only as tall its contents
-                                    mainAxisSize: MainAxisSize.min,
-                                    // Stretches the list and buttons to the full width
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                                    children: [
-                                        // The heading names the item that the link starts from
-                                        Center(
-                                            child: Text3D(
-                                                'Add link from ${item.title}',
-                                                colour: AppColours.textDim,
-                                                fontSize: 14,
+                                // Panel3D gives the pop up the dark fill, border and 3D edge
+                                child: Panel3D(
+                                    // More space inside than a list row has
+                                    padding: const EdgeInsets.all(24),
+                                    child: Column(
+                                        // Only as tall its contents
+                                        mainAxisSize: MainAxisSize.min,
+                                        // Stretches the list and buttons to the full width
+                                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                                        children: [
+                                            // The heading names the item that the link starts from
+                                            Center(
+                                                child: Text3D(
+                                                    'Add link from ${item.title}',
+                                                    colour: AppColours.textDim,
+                                                    fontSize: 14,
+                                                ),
                                             ),
-                                        ),
-                                        const SizedBox(height: 16),
+                                            const SizedBox(height: 16),
 
-                                        // The five link types, as chips to tap
-                                        const Text3D(
-                                            'LINK TYPE',
-                                            colour: AppColours.textDim,
-                                            fontSize: 12
-                                        ),
-                                        const SizedBox(height: 8),
+                                            // The five link types, as chips to tap
+                                            const Text3D(
+                                                'LINK TYPE',
+                                                colour: AppColours.textDim,
+                                                fontSize: 12
+                                            ),
+                                            const SizedBox(height: 8),
 
-                                        Wrap(
-                                            spacing: 8,
-                                            runSpacing: 8,
-                                            children: [
-                                                for (final linkType in LinkType.values)
-                                                    GestureDetector(
-                                                        // The name tag the tests use to find this chip
-                                                        key: Key('item-link-type-${linkType.name}'),
-                                                        onTap: () => setDialogState(() {
-                                                            type = linkType;
-                                                            errorText = null;
-                                                        }),
-                                                        child: Container(
-                                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                                            decoration: BoxDecoration(
-                                                                // A faint tint and a half strength border, like the tag chips
-                                                                color: chipColour(linkType).withValues(alpha: 0.12),
-                                                                borderRadius: BorderRadius.circular(4),
-                                                                border: Border.all(color: chipColour(linkType).withValues(alpha: 0.5)),
-                                                            ),
-                                                            child: Text3D(
-                                                                linkLabel(linkType),
-                                                                colour: chipColour(linkType),
-                                                                fontSize: 12,
-                                                                depth: 1,
+                                            Wrap(
+                                                spacing: 8,
+                                                runSpacing: 8,
+                                                children: [
+                                                    for (final linkType in LinkType.values)
+                                                        GestureDetector(
+                                                            // The name tag the tests use to find this chip
+                                                            key: Key('item-link-type-${linkType.name}'),
+                                                            onTap: () => setDialogState(() {
+                                                                type = linkType;
+                                                                errorText = null;
+                                                            }),
+                                                            child: Container(
+                                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                                                decoration: BoxDecoration(
+                                                                    // A faint tint and a half strength border, like the tag chips
+                                                                    color: chipColour(linkType).withValues(alpha: 0.12),
+                                                                    borderRadius: BorderRadius.circular(4),
+                                                                    border: Border.all(color: chipColour(linkType).withValues(alpha: 0.5)),
+                                                                ),
+                                                                child: Text3D(
+                                                                    linkLabel(linkType),
+                                                                    colour: chipColour(linkType),
+                                                                    fontSize: 12,
+                                                                    depth: 1,
+                                                                ),
                                                             ),
                                                         ),
-                                                    ),
-                                            ],
-                                        ),
-                                        const SizedBox(height: 16),
-
-                                        // The items to link to
-                                        const Text3D(
-                                            'LINK TO',
-                                            colour: AppColours.textDim,
-                                            fontSize: 12
-                                        ),
-                                        const SizedBox(height: 8),
-
-                                        if (others.isEmpty)
-                                            // Nothing to link to yet
-                                            const Center(child: Text3D('No other items to link to'))
-                                        else 
-                                            // The list scrolls if there are many items
-                                            // ConstrainedBox stops it growing taller than 200 pixels
-                                            ConstrainedBox(
-                                                constraints: const BoxConstraints(maxHeight: 200),
-                                                child: SingleChildScrollView(
-                                                    // Room on the right and bottom, so the 3D edges aren't cut off
-                                                    padding: const EdgeInsets.only(right: 5, bottom: 5),
-                                                    child: Column(
-                                                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                                                        children: [
-                                                            for (final other in others)
-                                                                Padding(
-                                                                    // Space below, wider than the 3D edge
-                                                                    padding: const EdgeInsets.only(bottom: 14),
-                                                                    child: Panel3D(
-                                                                        // The name tag the tests use to find this row
-                                                                        key: Key('item-link-target-${other.id}'),
-                                                                        // The chosen item is cyan
-                                                                        filled: target?.id == other.id,
-                                                                        onTap: () => setDialogState(() {
-                                                                            target = other;
-                                                                            errorText = null;
-                                                                        }),
-                                                                        child: Text3D(other.title),
-                                                                    ),
-                                                                ),
-                                                        ],
-                                                    ),
-                                                ),
+                                                ],
                                             ),
-                                            // The error message, in red, when when no item was chosen
-                                            if (errorText != null) ...[
-                                                const SizedBox(height: 8),
-                                                Center(
-                                                    child: Text3D(
-                                                        errorText!,
-                                                        colour: AppColours.red,
-                                                        fontSize: 12
+                                            const SizedBox(height: 16),
+
+                                            // The items to link to
+                                            const Text3D(
+                                                'LINK TO',
+                                                colour: AppColours.textDim,
+                                                fontSize: 12
+                                            ),
+                                            const SizedBox(height: 8),
+
+                                            if (others.isEmpty)
+                                                // Nothing to link to yet
+                                                const Center(child: Text3D('No other items to link to'))
+                                            else 
+                                                // The list scrolls if there are many items
+                                                // ConstrainedBox stops it growing taller than 200 pixels
+                                                ConstrainedBox(
+                                                    constraints: const BoxConstraints(maxHeight: 200),
+                                                    child: SingleChildScrollView(
+                                                        // Room on the right and bottom, so the 3D edges aren't cut off
+                                                        padding: const EdgeInsets.only(right: 5, bottom: 5),
+                                                        child: Column(
+                                                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                                                            children: [
+                                                                for (final other in others)
+                                                                    Padding(
+                                                                        // Space below, wider than the 3D edge
+                                                                        padding: const EdgeInsets.only(bottom: 14),
+                                                                        child: Panel3D(
+                                                                            // The name tag the tests use to find this row
+                                                                            key: Key('item-link-target-${other.id}'),
+                                                                            // The chosen item is cyan
+                                                                            filled: target?.id == other.id,
+                                                                            onTap: () => setDialogState(() {
+                                                                                target = other;
+                                                                                errorText = null;
+                                                                            }),
+                                                                            child: Text3D(other.title),
+                                                                        ),
+                                                                    ),
+                                                            ],
+                                                        ),
                                                     ),
                                                 ),
-                                            ],
-                                        const SizedBox(height: 16),
-
-                                        // The two buttons, side by side
-                                        Row(
-                                            children: [
-                                                // Expanded gives each button an equal share of the width
-                                                Expanded(
-                                                    // Add Link passes back the type and item chosen
-                                                    child: Button3D(
-                                                        label: 'Add Link',
-                                                        cyan: true,
-                                                        onPressed: () async {
-                                                            // A local copy, so Dart knows it isn't null below
-                                                            final chosen = target;
-                                                            if (chosen == null) {
-                                                                // Nothing was chosen, say what to do and keep the pop up open
-                                                                setDialogState(() => errorText = 'Choose an item to link to');
-                                                                return;
-                                                            }
-
-                                                            // try: attempt to make and save the link, which runs the link rules
-                                                            try {
-                                                                final link = Link(type: type, from: item, to: chosen);
-                                                                await database.saveLink(link);
-
-                                                                // 'context.mounted' is false if the pop up closed while waiting
-                                                                if (!context.mounted) return;
-
-                                                                // Saved, close the pop up and pass the link back
-                                                                Navigator.pop(context, link);
-                                                            } on ArgumentError catch (error) {
-                                                                // catch: a rule was broken, so show its message and keep the pop up open
-                                                                if (!context.mounted) return;
-                                                                setDialogState(() => errorText = error.message.toString());
-                                                            }
-                                                        },
+                                                // The error message, in red, when when no item was chosen
+                                                if (errorText != null) ...[
+                                                    const SizedBox(height: 8),
+                                                    Center(
+                                                        child: Text3D(
+                                                            errorText!,
+                                                            colour: AppColours.red,
+                                                            fontSize: 12
+                                                        ),
                                                     ),
-                                                ),
+                                                ],
+                                            const SizedBox(height: 16),
 
-                                                // A gap wider than the 3D edge, so the buttons don't touch
-                                                const SizedBox(width: 20),
-                                                Expanded(
-                                                    // Cancel closes the pop up and passes back nothing
-                                                    child: Button3D(
-                                                        label: 'Cancel',
-                                                        onPressed: () => Navigator.pop(context),
+                                            // The two buttons, side by side
+                                            Row(
+                                                children: [
+                                                    // Expanded gives each button an equal share of the width
+                                                    Expanded(
+                                                        // Add Link passes back the type and item chosen
+                                                        child: Button3D(
+                                                            label: 'Add Link',
+                                                            cyan: true,
+                                                            onPressed: () async {
+                                                                // A local copy, so Dart knows it isn't null below
+                                                                final chosen = target;
+                                                                if (chosen == null) {
+                                                                    // Nothing was chosen, say what to do and keep the pop up open
+                                                                    setDialogState(() => errorText = 'Choose an item to link to');
+                                                                    return;
+                                                                }
+
+                                                                // try: attempt to make and save the link, which runs the link rules
+                                                                try {
+                                                                    final link = Link(type: type, from: item, to: chosen);
+                                                                    await database.saveLink(link);
+
+                                                                    // 'context.mounted' is false if the pop up closed while waiting
+                                                                    if (!context.mounted) return;
+
+                                                                    // Saved, close the pop up and pass the link back
+                                                                    Navigator.pop(context, link);
+                                                                } on ArgumentError catch (error) {
+                                                                    // catch: a rule was broken, so show its message and keep the pop up open
+                                                                    if (!context.mounted) return;
+                                                                    setDialogState(() => errorText = error.message.toString());
+                                                                }
+                                                            },
+                                                        ),
                                                     ),
-                                                ),
-                                            ],
-                                        ),
-                                    ],
+
+                                                    // A gap wider than the 3D edge, so the buttons don't touch
+                                                    const SizedBox(width: 20),
+                                                    Expanded(
+                                                        // Cancel closes the pop up and passes back nothing
+                                                        child: Button3D(
+                                                            label: 'Cancel',
+                                                            onPressed: () => Navigator.pop(context),
+                                                        ),
+                                                    ),
+                                                ],
+                                            ),
+                                        ],
+                                    ),
                                 ),
                             ),
                         ),
@@ -628,9 +633,13 @@ class _ItemListScreenState extends State<ItemListScreen> {
                             MaterialPageRoute(
                                 builder: (context) => ItemDetailsScreen(
                                     item: item, 
-                                    links: _links, 
+                                    links: _links,
                                     // The tags on this item, an empty list if it has none
                                     tags: _itemTags[item.id] ?? const [],
+                                    // The same actions as the wide layout, only shown if the screen can save
+                                    onEdit: widget.database != null ? () => _editItem(item) : null,
+                                    onDelete: widget.database != null ? () => _deleteItem(item) : null,
+                                    onAddLink: widget.database != null ? () => _addLink(item) : null,
                                 ),
                             ),
                         );

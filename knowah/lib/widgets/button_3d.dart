@@ -7,6 +7,9 @@ import 'package:knowah/themes/app_colours.dart';
 // The 3D text helper
 import 'package:knowah/themes/effects.dart';
 
+// Screen size checker
+import 'package:knowah/themes/sizes.dart';
+
 // A button with a solid 3D edge that squashes down when pressed
 // Used on every screen, so it lives here instead of inside one specific screen
 // StatefulWidget because it changes while the app runs (pressed or not pressed)
@@ -48,6 +51,9 @@ class _Button3DState extends State<Button3D> {
 
     @override
     Widget build(BuildContext context) {
+        // On a phone, the button is smaller
+        final compact = isCompact(context);
+
         // Pick the colours: red takes priority, then cyan, then grey-blue
         final Color accent = widget.red ? AppColours.red : widget.cyan ? AppColours.cyan : widget.amber ? AppColours.amber : widget.lightAmber ? AppColours.lightAmber : AppColours.textDim;
         final Color edge = widget.red ? AppColours.redShadow : widget.cyan ? AppColours.cyanShadow : widget.amber ? AppColours.amberShadow : widget.lightAmber ? AppColours.lightAmberShadow : AppColours.textDimShadow;
@@ -68,7 +74,7 @@ class _Button3DState extends State<Button3D> {
                 // How long the slides take
                 duration: const Duration(milliseconds: 80),
                 // Same minimum height
-                constraints: const BoxConstraints(minHeight: 50),
+                constraints: BoxConstraints(minHeight: compact ? 40 : 50),
                 // When pressed, slide down and right by the edge thickness
                 transform: Matrix4.translationValues(
                     _pressed ? _depth : 0,
@@ -77,7 +83,7 @@ class _Button3DState extends State<Button3D> {
                 ),
 
                 // Space inside the button, both up and down
-                padding: const EdgeInsets.symmetric(vertical: 14),
+                padding: EdgeInsets.symmetric(vertical: compact ? 9 : 14),
                 // Keeps the label in the middle
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
@@ -128,7 +134,7 @@ class _Button3DState extends State<Button3D> {
                 child: Text(
                     widget.label,
                     style: TextStyle(
-                        fontSize: 16,
+                        fontSize: compact ? 14 : 16,
                         fontFamily: 'Sniglet',
                         color: accent,
                         // The 3D on the text, same colour as the button's edge

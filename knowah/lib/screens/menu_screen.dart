@@ -1,6 +1,9 @@
 // Imports Flutter's ready-made building blocks
 import 'package:material_ui/material_ui.dart';
 
+// Format numbers from 10000 to 10,000
+import 'package:intl/intl.dart';
+
 // Knowahs colours, the 3D helpers
 import 'package:knowah/themes/app_colours.dart';
 import 'package:knowah/themes/effects.dart';
@@ -462,76 +465,105 @@ class _MenuScreenState extends State<MenuScreen> {
         // Turn it into text
         final text = ProjectExporter.export(bundle);
 
+        // Whether Copy has been pressed, lives here so it remembers when the pop up redraws
+        bool copied = false;
+
         // showDialog opens the pop up, and 'await' waits until it is closed
         await showDialog<void>(
             context: context,
-            builder: (context) => AlertDialog(
-                // Make the AlertDialog itself invisible so only our own 3D panel shows
-                backgroundColor: Colors.transparent,
-                elevation: 0,
-                surfaceTintColor: Colors.transparent,
-                // No built in padding, our panel does its own
-                contentPadding: EdgeInsets.zero,
-                content: SizedBox(
-                    // A fixed width, the same as the other pop ups
-                    width: 380,
-                    child: Padding(
-                        // Room on the right and bottom for the 3D edge
-                        padding: const EdgeInsets.only(right: 5, bottom: 5),
-                        child: Column(
-                            // Only as tall as its contents
-                            mainAxisSize: MainAxisSize.min,
-                            // Stretches
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                                // The heading, centred
-                                const Center(
-                                    child: Text3D(
-                                        'EXPORT PROJECT',
-                                        colour: AppColours.textDim,
-                                        fontSize: 14,
-                                    ),
-                                ),
-                                const SizedBox(height: 16),
-
-                                // The text, in an area that scrolls as it can be long
-                                // SelectableText lets the user select and copy parts of it by hand
-                                ConstrainedBox(
-                                    constraints: const BoxConstraints(maxHeight: 300),
-                                    child: SingleChildScrollView(
-                                        child: SelectableText(
-                                            text,
-                                            style: const TextStyle(color: AppColours.text, fontSize: 12),
-                                        ),
-                                    ),
-                                ),
-                                const SizedBox(height: 24),
-
-                                // The two buttons, side by side
-                                Row(
+            // StatefulBuilder gives the pop up its own setState, so the Copy button can change its label
+            builder: (context) => StatefulBuilder(
+                builder: (context, setDialogState) => AlertDialog(
+                    // Make the AlertDialog itself invisible so only our 3D panel shows
+                    backgroundColor: Colors.transparent,
+                    elevation: 0,
+                    surfaceTintColor: Colors.transparent,
+                    contentPadding: EdgeInsets.zero,
+                    content: SizedBox(
+                        width: 380,
+                        child: Padding(
+                            // Room on the right and bottom for the 3D edge
+                            padding: const EdgeInsets.only(right: 5, bottom: 5),
+                            child: Panel3D(
+                                padding: const EdgeInsets.all(24),
+                                child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
                                     children: [
-                                        // Expanded gives each button an equal share of the width
-                                        Expanded(
-                                            // Copy puts the whole text on the clipboard
-                                            child: Button3D(
-                                                label: 'Copy',
-                                                cyan: true,
-                                                onPressed: () => Clipboard.setData(ClipboardData(text: text)),
+                                        // The heading, and a line saying what this is for
+                                        const Center(
+                                            child: Text3D(
+                                                'EXPORT PROJECT',
+                                                colour: AppColours.textDim,
+                                                fontSize: 14,
                                             ),
                                         ),
+                                        const SizedBox(height: 8),
 
-                                        // A gap wider than the 3D edge, so the buttons don't touch
-                                        const SizedBox(width: 20),
-                                        Expanded(
-                                            // Close just closes the pop up
-                                            child: Button3D(
-                                                label: 'Close',
-                                                onPressed: () => Navigator.pop(context),
+                                        const Center(
+                                            child: Text3D(
+                                                'Copy this text to back up or share the project',
+                                                colour: AppColours.textFaint,
+                                                fontSize: 12,
                                             ),
+                                        ),
+                                        const SizedBox(height: 16),
+
+                                        // The text, in a dark box with a border
+                                        Container(
+                                            constraints: const BoxConstraints(maxHeight: 280),
+                                            padding: const EdgeInsets.all(12),
+                                            decoration: BoxDecoration(
+                                                color: AppColours.panel,
+                                                borderRadius: BorderRadius.circular(4),
+                                                border: Border.all(
+                                                    color: AppColours.textDim.withValues(alpha: 0.3),
+                                                ),
+                                            ),
+
+                                            // It scrolls as the text can be long
+                                            child: SingleChildScrollView(
+                                                child: SelectableText(
+                                                    text,
+                                                    style: const TextStyle(
+                                                        color: AppColours.text,
+                                                        fontSize: 12,
+                                                        fontFamily: 'SourceCodePro',
+                                                        fontFamilyFallback: ['monospace', 'Courier'],
+                                                    ),
+                                                ),
+                                            ),
+                                        ),
+                                        const SizedBox(height: 24),
+
+                                        // Copy on the left, Close on the right
+                                        Row(
+                                            children: [
+                                                Expanded(
+                                                    child: Button3D(
+                                                        // After it has been pressed, the label confirms it wokred
+                                                        label: copied ? 'Copied' : 'Copy',
+                                                        cyan: true,
+                                                        onPressed: () {
+                                                            Clipboard.setData(ClipboardData(text: text));
+                                                            setDialogState(() => copied = true);
+                                                        },
+                                                    ),
+                                                ),
+
+                                                // A gap wider than the 3D edge, so the buttons don't touch
+                                                const SizedBox(width: 20),
+                                                Expanded(
+                                                    child: Button3D(
+                                                        label: 'Close',
+                                                        onPressed: () => Navigator.pop(context)
+                                                    ),
+                                                ),
+                                            ],
                                         ),
                                     ],
                                 ),
-                            ],
+                            ),
                         ),
                     ),
                 ),
@@ -566,108 +598,136 @@ class _MenuScreenState extends State<MenuScreen> {
                         width: 380,
                         child: Padding(
                             // Room on the right and bottom for the 3D edge
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                                // Only as tall as its contents
-                                mainAxisSize: MainAxisSize.min,
-                                // Stretches the text box and buttons to the full width
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                    // The heading, centred
-                                    const Center(
-                                        child: Text3D(
-                                            'IMPORT PROJECT',
-                                            colour: AppColours.textDim,
-                                            fontSize: 14,
-                                        ),
-                                    ),
-                                    const SizedBox(height: 16),
-
-                                    // The box to paste into, at least 4 lines tall, grows up to 8 lines
-                                    TextField(
-                                        // The name tag the TC71 and TC72 tests use to find this box
-                                        key: const Key('project-import-text'),
-                                        autofocus: true,
-                                        minLines: 4,
-                                        maxLines: 8,
-                                        style: const TextStyle(
-                                            color: AppColours.text,
-                                            fontSize: 12
-                                        ),
-                                        decoration: InputDecoration(
-                                            hintText: 'Paste an exported project here',
-                                            hintStyle: const TextStyle(color: AppColours.textFaint),
-                                            // errorText shows the reason under the box, nothing if it is null
-                                            errorText: errorText,
-                                            // The box border, slightly rounded, like the buttons
-                                            enabledBorder: OutlineInputBorder(
-                                                borderRadius: BorderRadius.circular(4),
-                                                borderSide: BorderSide(
-                                                    color: AppColours.textDim.withValues(alpha: 0.5),
-                                                ),
-                                            ),
-
-                                            // Cyan while the cursor is inside the box
-                                            focusedBorder: OutlineInputBorder(
-                                                borderRadius: BorderRadius.circular(4),
-                                                borderSide: const BorderSide(color: AppColours.cyan),
-                                            ),
-
-                                            // Red when there is error message
-                                            errorBorder: OutlineInputBorder(
-                                                borderRadius: BorderRadius.circular(4),
-                                                borderSide: const BorderSide(color: AppColours.red),
-                                            ),
-
-                                            focusedErrorBorder: OutlineInputBorder(
-                                                borderRadius: BorderRadius.circular(4),
-                                                borderSide: const BorderSide(color: AppColours.red),
+                            padding: const EdgeInsets.only(right: 5, bottom: 5),
+                            child: Panel3D(
+                                padding: const EdgeInsets.all(24),
+                                child: Column(
+                                    // Only as tall as its contents
+                                    mainAxisSize: MainAxisSize.min,
+                                    // Stretches the text box and buttons to the full width
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                        // The heading, and a line saying what to do
+                                        const Center(
+                                            child: Text3D(
+                                                'IMPORT PROJECT',
+                                                colour: AppColours.textDim,
+                                                fontSize: 14,
                                             ),
                                         ),
+                                        const SizedBox(height: 8),
 
-                                        // Every change keeps the latest text, and clears the old message
-                                        onChanged: (value) {
-                                            enteredText = value;
-                                            if (errorText != null) setDialogState(() => errorText = null);
-                                        },
-                                    ),
-                                    const SizedBox(height: 24),
+                                        const Center(
+                                            child: Text3D(
+                                                'Paste an exported project below',
+                                                colour: AppColours.textFaint,
+                                                fontSize: 12,
+                                            ),
+                                        ),
+                                        const SizedBox(height: 16),
 
-                                    // The two buttons, side by side
-                                    Row(
-                                        children: [
-                                            // Expanded gives each button an equal share of the width
-                                            Expanded(
-                                                // Import checks the text, then closes the pop up and passes the project back
-                                                child: Button3D(
-                                                    label: 'Import',
-                                                    cyan: true,
-                                                    onPressed: () {
-                                                        // try: attempt to read the text, which runs every check
-                                                        try {
-                                                            final checked = ProjectImporter.importText(enteredText);
-                                                            // No error, close the pop up and pass the project back
-                                                            Navigator.pop(context, checked);
-                                                        } on ImportException catch (error) {
-                                                            // catch: the text can't be imported, show the reason and keep the pop up open
-                                                            setDialogState(() => errorText = error.message);
-                                                        }
-                                                    },
+                                        // The box to paste into, at least 4 lines tall and grows up to 8
+                                        TextField(
+                                            // The name tag the TC71 and TC72 tests use to find this box
+                                            key: const Key('project-import-text'),
+                                            autofocus: true,
+                                            minLines: 4,
+                                            maxLines: 8,
+                                            style: const TextStyle(
+                                                color: AppColours.text,
+                                                fontSize: 12,
+                                                fontFamily: 'SourceCodePro',
+                                                fontFamilyFallback: ['monospace', 'Courier'],
+                                            ),
+                                            decoration: InputDecoration(
+                                                hintText: 'Paste an exported project here',
+                                                hintStyle: const TextStyle(color: AppColours.textFaint),
+                                                errorText: errorText,
+
+                                                // Same dark fill and inner padding as the export box
+                                                filled: true,
+                                                fillColor: AppColours.panel,
+                                                // Stops the lighter fill colour appearing when the mouse is hovering over the box
+                                                hoverColor: Colors.transparent,
+                                                contentPadding: const EdgeInsets.all(12),
+
+                                                enabledBorder: OutlineInputBorder(
+                                                    borderRadius: BorderRadius.circular(4),
+                                                    borderSide: BorderSide(
+                                                        color: AppColours.textDim.withValues(alpha: 0.3)
+                                                    ),
+                                                ),
+                                                focusedBorder: OutlineInputBorder(
+                                                    borderRadius: BorderRadius.circular(4),
+                                                    borderSide: BorderSide(color: AppColours.cyan),
+                                                ),
+                                                errorBorder: OutlineInputBorder(
+                                                    borderRadius: BorderRadius.circular(4),
+                                                    borderSide: BorderSide(color: AppColours.red),
+                                                ),
+                                                focusedErrorBorder: OutlineInputBorder(
+                                                    borderRadius: BorderRadius.circular(4),
+                                                    borderSide: BorderSide(color: AppColours.red),
                                                 ),
                                             ),
+                                            // Every change keeps the text, clears the old message, and redraws the count
+                                            onChanged: (value) => setDialogState(() {
+                                                enteredText = value;
+                                                errorText = null;
+                                            }),
+                                        ),
+                                        const SizedBox(height: 8),
 
-                                            // A gap wider than the 3D edge, so the buttons don't touched
-                                            const SizedBox(width: 20),
-                                            Expanded(
-                                                // Cancel closes the pop up and passes back nothing
-                                                child: Button3D(
-                                                    label: 'Cancel',
-                                                    onPressed: () => Navigator.pop(context),
-                                                ),
+                                        // How much has been pasted, against the limit and red if it is over
+                                        Align(
+                                            alignment: Alignment.centerRight,
+                                            child: Text3D(
+                                                '${enteredText.length} / ${NumberFormat.decimalPattern().format(ProjectImporter.maxLength)}',
+                                                colour: enteredText.length > ProjectImporter.maxLength 
+                                                    ? AppColours.red 
+                                                    : AppColours.textFaint,
+                                                fontSize: 11,
+                                                depth: 1,
                                             ),
-                                        ],
-                                    ),
-                                ],
+                                        ),
+                                        const SizedBox(height: 16),
+
+                                        // The two buttons, side by side
+                                        Row(
+                                            children: [
+                                                // Expanded gives each button an equal share of the width
+                                                Expanded(
+                                                    // Import checks the text, then closes the pop up and passes the project back
+                                                    child: Button3D(
+                                                        label: 'Import',
+                                                        cyan: true,
+                                                        onPressed: () {
+                                                            // try: attempt to read the text, which runs every check
+                                                            try {
+                                                                final checked = ProjectImporter.importText(enteredText);
+                                                                // No error, close the pop up and pass the project back
+                                                                Navigator.pop(context, checked);
+                                                            } on ImportException catch (error) {
+                                                                // catch: the text can't be imported, show the reason and keep the pop up open
+                                                                setDialogState(() => errorText = error.message);
+                                                            }
+                                                        },
+                                                    ),
+                                                ),
+
+                                                // A gap wider than the 3D edge, so the buttons don't touched
+                                                const SizedBox(width: 20),
+                                                Expanded(
+                                                    // Cancel closes the pop up and passes back nothing
+                                                    child: Button3D(
+                                                        label: 'Cancel',
+                                                        onPressed: () => Navigator.pop(context),
+                                                    ),
+                                                ),
+                                            ],
+                                        ),
+                                    ],
+                                ),
                             ),
                         ),
                     ),
@@ -1061,38 +1121,43 @@ class _MenuScreenState extends State<MenuScreen> {
                                                                 key: Key('project-menu-${project.id}'),
                                                                 // The three dots that are pressed to open the menu
                                                                 icon: const Icon(Icons.more_horiz, color: AppColours.textDim),
-                                                                // The colour of the open menu
-                                                                color: AppColours.panel2,
                                                                 // Runs when a choice is picked (Rename, Delete)
                                                                 onSelected: (choice) {
                                                                     if (choice == 'rename') _renameProject(project);
                                                                     if (choice == 'export') _exportProject(project);
                                                                     if (choice == 'delete') _deleteProject(project);
                                                                 },
-                                                                // The list of choices in the menu
+                                                                // The open menu
+                                                                color: AppColours.background,
+                                                                elevation: 0,
+                                                                surfaceTintColor: Colors.transparent,
+                                                                shape: RoundedRectangleBorder(
+                                                                    borderRadius: BorderRadius.circular(4),
+                                                                    side: BorderSide(
+                                                                        color: AppColours.textDim.withValues(alpha: 0.5),
+                                                                        width: 2,
+                                                                    ),
+                                                                ),
+                                                                
+                                                                // A little space between the dots and the menu
+                                                                offset: const Offset(0, 8),
+                                                                // The list of choices in the menu, in the app's 3D text
                                                                 itemBuilder: (context) => [
-                                                                    PopupMenuItem(
+                                                                    const PopupMenuItem(
                                                                         value: 'rename',
-                                                                        child: Text(
-                                                                            'Rename',
-                                                                            style: TextStyle(color: AppColours.text)
-                                                                        ),
+                                                                        child: Center(child: Text3D('Rename')),
                                                                     ),
-                                                                    PopupMenuItem(
+                                                                    const PopupMenuItem(
                                                                         value: 'export',
-                                                                        child: Text(
-                                                                            'Export',
-                                                                            style: TextStyle(color: AppColours.text)
-                                                                        ),
+                                                                        child: Center(child: Text3D('Export')),
                                                                     ),
-                                                                    PopupMenuItem(
+
+                                                                    // Delete is red
+                                                                    const PopupMenuItem(
                                                                         value: 'delete',
-                                                                        child: Text(
-                                                                            'Delete',
-                                                                            style: TextStyle(color: AppColours.text)
-                                                                        ),
-                                                                    ),
-                                                                ],
+                                                                        child: Center(child: Text3D('Delete', colour: AppColours.red)),
+                                                                    )
+                                                                ]
                                                             ),
                                                         ],
                                                     ),

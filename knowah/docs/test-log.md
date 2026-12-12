@@ -59,7 +59,8 @@
 - Run 28: afer the ID helper refactor, all tests pass (A136-refactor), full output in docs/test-results/run28.txt
 - Run 29: end of the links group (TC63 to TC65), all tests pass (A143-regression), full output in docs/test-results/run29.txt
 - Run 30: end of the export and import group (TC66 to TC72), all tests pass (A160-regression), full output in docs/test-results/run30.txt
-- Run 31: end of the add link group (TC73 to TC75), all tests pass (167-regression), full output in docs/test-results/run31.txt
+- Run 31: end of the add link group (TC73 to TC75), all tests pass (A167-regression), full output in docs/test-results/run31.txt
+- Run 32: end of the final styling group, added Edit, Delete and Add Link buttons to the mobile item details screen (A173-regression), full output in docs/test-results/run32.txt
 - Repeat after each new screen or feature
 
 ## Refactors: Third step of Red, Green, Refactor
@@ -73,11 +74,21 @@
 - Refactor 8: New Project pop up restyled with Panel3D, Button3D and Text3D to match the rest of the app (checked by regression Run 23, A69-refactor)
 - Refactor 9: Delete item pop up restyled with Panel3D, Button3D and Text3D to match the rest of the app (checked by Run 24, A90-regression)
 - Refactor 10: The ID helper moved into one shared function, used by Item, Project and Tag (checked by Run 28, A136-refactor)
+- Refactor 11: Added monospace font to export and import, hidden debug banner (checked by Run 32, A173-regression)
+- Refactor 12: Button3D and Panel3D switch to a compact size on phone sized windows (checked by Run 32, A173-regression)
+- Refactor 13: SafeArea added to the Menu, Item list and detail screen and editor, so content clears top bar on mobile (checked by Run 32, A173-regression)
+- Refactor 14: section labels in the item details for Tags and Links (checked by the Run 32, A173-regression)
+- Refactor 15: three dot pop up menu, Add Link, Export and Import pop ups restyled to match (checked by the Run 32, A173-regression)
 
 ## Manual Check: Projects survive closing and reopening the app
 - Type: Acceptance
 - Steps: create a project, stop the app, run it again
 - Result: the project is still in the recent list (A65-perist)
+
+## Manual Check: The app runs on an iPhone simulator wiht the phone layout
+- Type: Acceptance
+- Steps: open the app an the iPhone 18 Pro simulator (iOS 27.2), create a project, add an item, open its details
+- Result: the phone layout shows, bottom bar, details on their screen, and the data is saved (A168-ios-menu, A169-ios-item-list, A170-ios-item-details)
 
 ## TC05: Item list shows the title of each item
 - Type: Acceptance
@@ -647,3 +658,11 @@
 - Expected: choosing the same type and item as an existing link, then pressing Add Link, shows 'That link already exists' in the pop up, keeps it open, and leaves the database with only the original link
 - Failed first (Red): A165-dupe-link-red
 - Passes now (Green): A166-dupe-link-green
+
+## TC76: Edit, Delete and Add Link work from the narrow details screen
+- Type: Acceptance
+- Category: Input
+- Test file: test/screens/item_details_actions_test.dart
+- Expected: on a narrow window, the details screen has Edit, Delete and Add Link, each one closes the details screen and does the same on a wide window, Edit opens the editor and Save updates the list and database, Delete asks first and then removes the item, and Add Link saves a link that shows when the item is opened again
+- Failed first (Red): A171-mobile-actions-red
+- Passes now (Green): A172-mobile-actions-green

@@ -45,35 +45,38 @@ class AppShell extends StatelessWidget {
 
     @override
     Widget build(BuildContext context) {
-        // LayoutBuilder states how much width there is to work with
-        return LayoutBuilder(
-            builder: (context, constraints) {
-                // Wider than 700 pixels counts as a PC layout
-                final isWide = constraints.maxWidth > 700;
+        // SafeArea keeps everything clear of the top bar on mobile
+        return SafeArea(
+            // LayoutBuilder states how much width there is to work with
+            child: LayoutBuilder(
+                builder: (context, constraints) {
+                    // Wider than 700 pixels counts as a PC layout
+                    final isWide = constraints.maxWidth > 700;
 
-                if (isWide) {
-                    // Rows puts the sidebar and the content side by side
-                    return Row(
-                        // Makes the sidebar as tall as the window, so its edge line runs top to bottom
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                    if (isWide) {
+                        // Rows puts the sidebar and the content side by side
+                        return Row(
+                            // Makes the sidebar as tall as the window, so its edge line runs top to bottom
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                                _sidebar(),
+                                // Expanded makes the content fill the rest of the width
+                                Expanded(child: child),
+                            ],
+                        );
+                    }
+
+                    // Mobile: the content on top, the menu bar along the bottom
+                    // Column stacks its children from the top to bottom
+                    return Column(
                         children: [
-                            _sidebar(),
-                            // Expanded makes the content fill the rest of the width
+                            // Expanded makes the content fill all the space above the bar
                             Expanded(child: child),
+                            _bottomNav(),
                         ],
                     );
-                }
-
-                // Mobile: the content on top, the menu bar along the bottom
-                // Column stacks its children from the top to bottom
-                return Column(
-                    children: [
-                        // Expanded makes the content fill all the space above the bar
-                        Expanded(child: child),
-                        _bottomNav(),
-                    ],
-                );
-            },
+                },
+            ),
         );
     }
 

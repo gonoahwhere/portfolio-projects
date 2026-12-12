@@ -197,216 +197,219 @@ class _ItemEditorScreenState extends State<ItemEditorScreen> {
         return Scaffold(
             // The name tag the TC45 test uses to find this screen
             key: const Key('item-editor-screen'),
-            body: Padding(
-                padding: const EdgeInsets.all(16),
-                // Column stacks the scrolling area above the buttons
-                child: Column(
-                    children: [
-                        // Expanded makes the scrolling area take all the space above the buttons
-                        Expanded(
-                            // ListView scrolls if the window is too short
-                            child: ListView(
-                                children: [
-                                    // The heading says which job this is
-                                    Text3D(
-                                        widget.item == null ? 'NEW ITEM' : 'EDIT ITEM',
-                                        colour: AppColours.textDim,
-                                        fontSize: 14,
-                                    ),
-                                    const SizedBox(height: 16),
-
-                                    // The title box
-                                    TextField(
-                                        key: const Key('item-editor-title'),
-                                        controller: _titleController,
-                                        style: const TextStyle(color: AppColours.text),
-                                        decoration: InputDecoration(
-                                            labelText: 'Title',
-                                            // errorText shows the message under the box, nothing if it is null
-                                            errorText: _titleError,
-                                            border: OutlineInputBorder(
-                                                borderRadius: BorderRadius.circular(4)
-                                            ),
-                                        ),
-                                        // Typing again clears the message
-                                        onChanged: (_) {
-                                            if (_titleError != null) setState(() => _titleError = null);
-                                        },
-                                    ),
-                                    const SizedBox(height: 16),
-
-                                    // The description box, taller than the title box
-                                    TextField(
-                                        key: const Key('item-editor-description'),
-                                        controller: _descriptionController,
-                                        style: const TextStyle(color: AppColours.text),
-                                        minLines: 3,
-                                        maxLines: 6,
-                                        decoration: InputDecoration(
-                                            labelText: 'Description',
-                                            border: OutlineInputBorder(
-                                                borderRadius: BorderRadius.circular(4)
-                                            ),
-                                        ),
-                                    ),
-                                    const SizedBox(height: 16),
-
-                                    // The status dropdown
-                                    DropdownButtonFormField<ItemStatus>(
-                                        key: const Key('item-editor-status'),
-                                        initialValue: _status,
-                                        dropdownColor: AppColours.panel2,
-                                        style: const TextStyle(color: AppColours.text),
-                                        decoration: InputDecoration(
-                                            labelText: 'Status',
-                                            border: OutlineInputBorder(
-                                                borderRadius: BorderRadius.circular(4)
-                                            ),
-                                        ),
-                                        items: [
-                                            for (final status in ItemStatus.values)
-                                                DropdownMenuItem(value: status, child: Text(statusLabel(status))),
-                                        ],
-                                        onChanged: (value) {
-                                            if (value != null) setState(() => _status = value);
-                                        },
-                                    ),
-                                    const SizedBox(height: 24),
-
-                                    // The tags section, shown whenever the editor can reach the database
-                                    if (widget.database != null) ...[
-                                        const Text3D(
-                                            'ITEM TAGS',
+            // SafeArea keeps everything clear of the top bar on mobile
+            body: SafeArea(
+                child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    // Column stacks the scrolling area above the buttons
+                    child: Column(
+                        children: [
+                            // Expanded makes the scrolling area take all the space above the buttons
+                            Expanded(
+                                // ListView scrolls if the window is too short
+                                child: ListView(
+                                    children: [
+                                        // The heading says which job this is
+                                        Text3D(
+                                            widget.item == null ? 'NEW ITEM' : 'EDIT ITEM',
                                             colour: AppColours.textDim,
                                             fontSize: 14,
                                         ),
-                                        const SizedBox(height: 8),
+                                        const SizedBox(height: 16),
 
-                                        // The project's tags, as chips to tap on and off
-                                        if (_availableTags.isNotEmpty) ...[
-                                            Wrap(
-                                                spacing: 8,
-                                                runSpacing: 8,
-                                                children: [
-                                                    for (final tag in _availableTags)
-                                                        GestureDetector(
-                                                            // The name tag the TC60 test uses to find this chip
-                                                            key: Key('item-editor-tag-${tag.id}'),
-                                                            // remove gives back true if the tag was on
-                                                            // and false if it wasn't there, in which case, add it
-                                                            onTap: () => setState(() {
-                                                                if (!_selectedTagIds.remove(tag.id)) {
-                                                                    _selectedTagIds.add(tag.id);
-                                                                }
-                                                            }),
-                                                            child: TagChip(
-                                                                tag: tag,
-                                                                selected: _selectedTagIds.contains(tag.id)
-                                                            ),
-                                                        ),
-                                                ],
-                                            ),
-                                            const SizedBox(height: 16),
-                                        ],
-
-                                        // The new tag box: a name, colour and an Add button
-                                        const Text3D(
-                                            'NEW TAG',
-                                            colour: AppColours.textDim,
-                                            fontSize: 12,
-                                        ),
-                                        const SizedBox(height: 8),
+                                        // The title box
                                         TextField(
-                                            // The name tag the TC61 test uses to find this box
-                                            key: const Key('tag-new-tag-name'),
-                                            controller: _newTagController,
+                                            key: const Key('item-editor-title'),
+                                            controller: _titleController,
                                             style: const TextStyle(color: AppColours.text),
                                             decoration: InputDecoration(
-                                                hintText: 'Tag name',
-                                                errorText: _newTagError,
+                                                labelText: 'Title',
+                                                // errorText shows the message under the box, nothing if it is null
+                                                errorText: _titleError,
                                                 border: OutlineInputBorder(
                                                     borderRadius: BorderRadius.circular(4)
                                                 ),
                                             ),
                                             // Typing again clears the message
                                             onChanged: (_) {
-                                                if (_newTagError != null) setState(() => _newTagError = null);
+                                                if (_titleError != null) setState(() => _titleError = null);
                                             },
                                         ),
-                                        const SizedBox(height: 12),
+                                        const SizedBox(height: 16),
 
-                                        // The colour swatches: rounded squares, one for every tag colour
-                                        Wrap(
-                                            spacing: 10,
-                                            runSpacing: 10,
-                                            children: [
-                                                for (final tagColour in TagColour.values)
-                                                    GestureDetector(
-                                                        key: Key('tag-swatch-${tagColour.name}'),
-                                                        onTap: () => setState(() => _newTagColour = tagColour),
-                                                        child: Container(
-                                                            width: 28,
-                                                            height: 28,
-                                                            decoration: BoxDecoration(
-                                                                color: tagColour.colour,
-                                                                // Slightly rounded corners, the same as the buttons and chips
-                                                                borderRadius: BorderRadius.circular(4),
-                                                                // The picked swatch gets a white ring, in the same shape
-                                                                border: Border.all(
-                                                                    color: tagColour == _newTagColour ? AppColours.white : Colors.transparent,
-                                                                    width: 2,
+                                        // The description box, taller than the title box
+                                        TextField(
+                                            key: const Key('item-editor-description'),
+                                            controller: _descriptionController,
+                                            style: const TextStyle(color: AppColours.text),
+                                            minLines: 3,
+                                            maxLines: 6,
+                                            decoration: InputDecoration(
+                                                labelText: 'Description',
+                                                border: OutlineInputBorder(
+                                                    borderRadius: BorderRadius.circular(4)
+                                                ),
+                                            ),
+                                        ),
+                                        const SizedBox(height: 16),
+
+                                        // The status dropdown
+                                        DropdownButtonFormField<ItemStatus>(
+                                            key: const Key('item-editor-status'),
+                                            initialValue: _status,
+                                            dropdownColor: AppColours.panel2,
+                                            style: const TextStyle(color: AppColours.text),
+                                            decoration: InputDecoration(
+                                                labelText: 'Status',
+                                                border: OutlineInputBorder(
+                                                    borderRadius: BorderRadius.circular(4)
+                                                ),
+                                            ),
+                                            items: [
+                                                for (final status in ItemStatus.values)
+                                                    DropdownMenuItem(value: status, child: Text(statusLabel(status))),
+                                            ],
+                                            onChanged: (value) {
+                                                if (value != null) setState(() => _status = value);
+                                            },
+                                        ),
+                                        const SizedBox(height: 24),
+
+                                        // The tags section, shown whenever the editor can reach the database
+                                        if (widget.database != null) ...[
+                                            const Text3D(
+                                                'ITEM TAGS',
+                                                colour: AppColours.textDim,
+                                                fontSize: 14,
+                                            ),
+                                            const SizedBox(height: 8),
+
+                                            // The project's tags, as chips to tap on and off
+                                            if (_availableTags.isNotEmpty) ...[
+                                                Wrap(
+                                                    spacing: 8,
+                                                    runSpacing: 8,
+                                                    children: [
+                                                        for (final tag in _availableTags)
+                                                            GestureDetector(
+                                                                // The name tag the TC60 test uses to find this chip
+                                                                key: Key('item-editor-tag-${tag.id}'),
+                                                                // remove gives back true if the tag was on
+                                                                // and false if it wasn't there, in which case, add it
+                                                                onTap: () => setState(() {
+                                                                    if (!_selectedTagIds.remove(tag.id)) {
+                                                                        _selectedTagIds.add(tag.id);
+                                                                    }
+                                                                }),
+                                                                child: TagChip(
+                                                                    tag: tag,
+                                                                    selected: _selectedTagIds.contains(tag.id)
+                                                                ),
+                                                            ),
+                                                    ],
+                                                ),
+                                                const SizedBox(height: 16),
+                                            ],
+
+                                            // The new tag box: a name, colour and an Add button
+                                            const Text3D(
+                                                'NEW TAG',
+                                                colour: AppColours.textDim,
+                                                fontSize: 12,
+                                            ),
+                                            const SizedBox(height: 8),
+                                            TextField(
+                                                // The name tag the TC61 test uses to find this box
+                                                key: const Key('tag-new-tag-name'),
+                                                controller: _newTagController,
+                                                style: const TextStyle(color: AppColours.text),
+                                                decoration: InputDecoration(
+                                                    hintText: 'Tag name',
+                                                    errorText: _newTagError,
+                                                    border: OutlineInputBorder(
+                                                        borderRadius: BorderRadius.circular(4)
+                                                    ),
+                                                ),
+                                                // Typing again clears the message
+                                                onChanged: (_) {
+                                                    if (_newTagError != null) setState(() => _newTagError = null);
+                                                },
+                                            ),
+                                            const SizedBox(height: 12),
+
+                                            // The colour swatches: rounded squares, one for every tag colour
+                                            Wrap(
+                                                spacing: 10,
+                                                runSpacing: 10,
+                                                children: [
+                                                    for (final tagColour in TagColour.values)
+                                                        GestureDetector(
+                                                            key: Key('tag-swatch-${tagColour.name}'),
+                                                            onTap: () => setState(() => _newTagColour = tagColour),
+                                                            child: Container(
+                                                                width: 28,
+                                                                height: 28,
+                                                                decoration: BoxDecoration(
+                                                                    color: tagColour.colour,
+                                                                    // Slightly rounded corners, the same as the buttons and chips
+                                                                    borderRadius: BorderRadius.circular(4),
+                                                                    // The picked swatch gets a white ring, in the same shape
+                                                                    border: Border.all(
+                                                                        color: tagColour == _newTagColour ? AppColours.white : Colors.transparent,
+                                                                        width: 2,
+                                                                    ),
                                                                 ),
                                                             ),
                                                         ),
-                                                    ),
-                                            ],
-                                        ),
-                                        const SizedBox(height: 12),
-
-                                        // Add creates the tag in the project
-                                        SizedBox(
-                                            width: 140,
-                                            child: Button3D(
-                                                key: const Key('tag-new-tag-add'),
-                                                label: 'Add Tag',
-                                                onPressed: _addTag,
+                                                ],
                                             ),
-                                        ),
-                                        const SizedBox(height: 24),
+                                            const SizedBox(height: 12),
+
+                                            // Add creates the tag in the project
+                                            SizedBox(
+                                                width: 140,
+                                                child: Button3D(
+                                                    key: const Key('tag-new-tag-add'),
+                                                    label: 'Add Tag',
+                                                    onPressed: _addTag,
+                                                ),
+                                            ),
+                                            const SizedBox(height: 24),
+                                        ],
                                     ],
-                                ],
+                                ),
                             ),
-                        ),
-                        const SizedBox(height: 16),
+                            const SizedBox(height: 16),
 
-                        // Save on the left, Cancel on the right, always visible below the scrolling area
-                        Row(
-                            children: [
-                                SizedBox(
-                                    width: 140,
-                                    child: Button3D(
-                                        key: const Key('item-editor-save'),
-                                        label: 'Save',
-                                        cyan: true,
-                                        onPressed: _save,
+                            // Save on the left, Cancel on the right, always visible below the scrolling area
+                            Row(
+                                children: [
+                                    SizedBox(
+                                        width: 140,
+                                        child: Button3D(
+                                            key: const Key('item-editor-save'),
+                                            label: 'Save',
+                                            cyan: true,
+                                            onPressed: _save,
+                                        ),
                                     ),
-                                ),
 
-                                // A gap wider than the 3D edge, so the buttons don't touch
-                                const SizedBox(width: 20),
-                                SizedBox(
-                                    width: 140,
-                                    child: Button3D(
-                                        label: 'Cancel',
-                                        // pop with nothing means no changes were made
-                                        onPressed: () => Navigator.pop(context),
+                                    // A gap wider than the 3D edge, so the buttons don't touch
+                                    const SizedBox(width: 20),
+                                    SizedBox(
+                                        width: 140,
+                                        child: Button3D(
+                                            label: 'Cancel',
+                                            // pop with nothing means no changes were made
+                                            onPressed: () => Navigator.pop(context),
+                                        ),
                                     ),
-                                ),
-                            ],
-                        )
-                    ]
+                                ],
+                            )
+                        ]
+                    )
                 )
-            )
+            ),
         );
     }
 }
